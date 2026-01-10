@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk SMS - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-envelope-open-text"></i> Send Bulk SMS
+    </h1>
+    
+    <div style="max-width: 800px; margin: 0 auto;">
+        <form method="POST" action="{{ url_for('bulk_sms') }}">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div class="form-group">
+                    <label class="form-label">Select Class *</label>
+                    <select name="class_name" class="form-control" required>
+                        <option value="">Select a class</option>
+                        {% for class_obj in classes %}
+                        <option value="{{ class_obj.name }}">Class {{ class_obj.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Send To *</label>
+                    <select name="send_to" class="form-control" required>
+                        <option value="father">Father's Phone Only</option>
+                        <option value="mother">Mother's Phone Only</option>
+                        <option value="both">Both Parents</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Message *</label>
+                <textarea name="message" class="form-control" rows="6" required 
+                          placeholder="Enter your message here. Use placeholders like [Student Name], [Roll], [Class]"></textarea>
+            </div>
+            
+            <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; margin: 30px 0;">
+                <h4 style="color: var(--accent); margin-bottom: 15px;">
+                    <i class="fas fa-bullhorn"></i> Message Preview
+                </h4>
+                <div id="messagePreview" style="color: var(--text); padding: 15px; background: rgba(0,0,0,0.3); border-radius: 5px; min-height: 100px;">
+                    Preview will appear here...
+                </div>
+                <p style="color: var(--text-dim); margin-top: 10px; font-size: 14px;">
+                    <i class="fas fa-info-circle"></i> The message will be personalized for each student
+                </p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button type="submit" class="btn-3d btn-success" style="padding: 15px 50px;">
+                    <i class="fas fa-paper-plane"></i> Send Bulk SMS
+                </button>
+            </div>
+        </form>
+        
+        <div style="margin-top: 50px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-lightbulb"></i> Usage Ideas
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="padding: 15px; background: rgba(0,212,255,0.1); border-radius: 10px;">
+                    <h4 style="color: var(--primary);">Exam Notice</h4>
+                    <p style="color: var(--text); font-size: 14px;">
+                        "Dear parents, exam for class [Class] starts next week. Please ensure [Student Name] prepares well."
+                    </p>
+                </div>
+                
+                <div style="padding: 15px; background: rgba(0,255,136,0.1); border-radius: 10px;">
+                    <h4 style="color: var(--success);">Holiday Notice</h4>
+                    <p style="color: var(--text); font-size: 14px;">
+                        "School will remain closed on [Date] for [Reason]. Classes resume on [Next Date]."
+                    </p>
+                </div>
+                
+                <div style="padding: 15px; background: rgba(255,0,234,0.1); border-radius: 10px;">
+                    <h4 style="color: var(--secondary);">Parent Meeting</h4>
+                    <p style="color: var(--text); font-size: 14px;">
+                        "Parent-teacher meeting for [Student Name]'s class on [Date] at [Time]. Your presence is requested."
+                    </p>
+                </div>
+                
+                <div style="padding: 15px; background: rgba(255,170,0,0.1); border-radius: 10px;">
+                    <h4 style="color: var(--warning);">Fee Reminder</h4>
+                    <p style="color: var(--text); font-size: 14px;">
+                        "Reminder: Last date for fee submission is [Date]. Please clear dues for [Student Name]."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messageInput = document.querySelector('textarea[name="message"]');
+    const preview = document.getElementById('messagePreview');
+    
+    function updatePreview() {
+        const message = messageInput.value;
+        const previewText = message
+            .replace(/\[Student Name\]/g, '<strong style="color: var(--primary);">John Doe</strong>')
+            .replace(/\[Roll\]/g, '<strong style="color: var(--success);">101</strong>')
+            .replace(/\[Class\]/g, '<strong style="color: var(--warning);">6-A</strong>')
+            .replace(/\[Date\]/g, '<strong style="color: var(--secondary);">' + new Date().toLocaleDateString() + '</strong>')
+            .replace(/\[Day\]/g, '<strong style="color: var(--accent);">' + new Date().toLocaleDateString('en-US', {weekday: 'long'}) + '</strong>')
+            .replace(/\[Status\]/g, '<strong style="color: var(--primary);">Present</strong>');
+        
+        preview.innerHTML = previewText || 'Preview will appear here...';
+    }
+    
+    messageInput.addEventListener('input', updatePreview);
+    updatePreview(); // Initial preview
+});
+</script>
+{% endblock %}
+{% endblock %}

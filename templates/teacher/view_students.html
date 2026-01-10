@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+    <!-- Student Profile -->
+    <div class="card-3d">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <img src="{{ url_for('static', filename=student.photo) if student.photo else 'https://i.supaimg.com/5838a1ce-b184-48bc-b370-5250b7e25a58.png' }}" 
+                 style="width: 150px; height: 150px; border-radius: 50%; border: 4px solid var(--primary); margin-bottom: 20px;">
+            <h1 style="color: var(--primary);">{{ student.name }}</h1>
+            <p style="color: var(--text-dim);">
+                Roll No: {{ student.roll_number }} | Class: {{ student.class_name }}-{{ student.section }}
+            </p>
+        </div>
+        
+        <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px;">
+            <h3 style="color: var(--accent); margin-bottom: 15px;">
+                <i class="fas fa-info-circle"></i> Student Information
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <strong style="color: var(--text-dim);">Father's Name:</strong>
+                    <p style="color: var(--text);">{{ student.father_name or 'N/A' }}</p>
+                </div>
+                
+                <div>
+                    <strong style="color: var(--text-dim);">Father's Phone:</strong>
+                    <p style="color: var(--text);">
+                        <a href="tel:{{ student.father_phone }}" style="color: var(--primary);">
+                            {{ student.father_phone }}
+                        </a>
+                    </p>
+                </div>
+                
+                <div>
+                    <strong style="color: var(--text-dim);">Mother's Name:</strong>
+                    <p style="color: var(--text);">{{ student.mother_name or 'N/A' }}</p>
+                </div>
+                
+                <div>
+                    <strong style="color: var(--text-dim);">Mother's Phone:</strong>
+                    <p style="color: var(--text);">
+                        {% if student.mother_phone %}
+                        <a href="tel:{{ student.mother_phone }}" style="color: var(--secondary);">
+                            {{ student.mother_phone }}
+                        </a>
+                        {% else %}
+                        <span style="color: var(--text-dim);">N/A</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            {% if student.date_of_birth %}
+            <div>
+                <strong style="color: var(--text-dim);">Date of Birth:</strong>
+                <p style="color: var(--text);">
+                    {{ student.date_of_birth.strftime('%d %B %Y') }}
+                    (Age: {{ ((datetime.now().date() - student.date_of_birth).days // 365) }} years)
+                </p>
+            </div>
+            {% endif %}
+            
+            {% if student.address %}
+            <div>
+                <strong style="color: var(--text-dim);">Address:</strong>
+                <p style="color: var(--text);">{{ student.address }}</p>
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <a href="tel:{{ student.father_phone }}" class="btn-3d btn-success" style="flex: 1;">
+                    <i class="fas fa-phone"></i> Call Father
+                </a>
+                <a href="sms:{{ student.father_phone }}" class="btn-3d btn-warning" style="flex: 1;">
+                    <i class="fas fa-sms"></i> SMS Father
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Attendance Statistics -->
+    <div class="card-3d">
+        <h2 style="color: var(--primary); margin-bottom: 30px;">
+            <i class="fas fa-chart-line"></i> Attendance Statistics
+        </h2>
+        
+        <!-- Overall Stats -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            <div style="text-align: center; padding: 20px; background: rgba(0,212,255,0.1); border-radius: 10px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--primary);">
+                    {{ total_classes }}
+                </div>
+                <div style="color: var(--text-dim); font-size: 14px;">Total Classes</div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; background: rgba(0,255,136,0.1); border-radius: 10px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--success);">
+                    {{ present_count }}
+                </div>
+                <div style="color: var(--text-dim); font-size: 14px;">Present</div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; background: rgba(255,51,102,0.1); border-radius: 10px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--danger);">
+                    {{ absent_count }}
+                </div>
+                <div style="color: var(--text-dim); font-size: 14px;">Absent</div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; background: rgba(255,170,0,0.1); border-radius: 10px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--warning);">
+                    {{ late_count }}
+                </div>
+                <div style="color: var(--text-dim); font-size: 14px;">Late</div>
+            </div>
+        </div>
+        
+        <!-- Attendance Percentage -->
+        <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <strong style="color: var(--text);">Overall Attendance:</strong>
+                <span style="color: var(--primary); font-weight: bold; font-size: 18px;">
+                    {{ attendance_percentage|round(1) }}%
+                </span>
+            </div>
+            <div style="height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                <div style="height: 100%; width: {{ attendance_percentage }}%; 
+                     background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 5px;"></div>
+            </div>
+        </div>
+        
+        <!-- Subject-wise Stats -->
+        {% if subject_stats %}
+        <div>
+            <h3 style="color: var(--accent); margin-bottom: 15px;">
+                <i class="fas fa-book"></i> Subject-wise Attendance
+            </h3>
+            
+            {% for subject, stats in subject_stats.items() %}
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="color: var(--text);">{{ subject }}</span>
+                    <span style="color: var(--primary);">
+                        {% if stats.total > 0 %}
+                            {{ (stats.present / stats.total * 100)|round(1) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </span>
+                </div>
+                <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                    <div style="height: 100%; width: {% if stats.total > 0 %}{{ (stats.present / stats.total * 100) }}{% else %}0{% endif %}%; 
+                         background: var(--primary); border-radius: 3px;"></div>
+                </div>
+                <small style="color: var(--text-dim);">
+                    {{ stats.present }}/{{ stats.total }} classes
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Attendance History -->
+<div class="card-3d" style="margin-top: 30px;">
+    <h2 style="color: var(--primary); margin-bottom: 30px;">
+        <i class="fas fa-clipboard-list"></i> Recent Attendance History
+    </h2>
+    
+    {% if attendance_history %}
+    <div class="table-responsive">
+        <table class="table-3d">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Teacher</th>
+                    <th>Notes</th>
+                    <th>SMS Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attendance in attendance_history %}
+                <tr>
+                    <td>{{ attendance.date.strftime('%d %b %Y') }}</td>
+                    <td>{{ attendance.subject.name if attendance.subject else 'N/A' }}</td>
+                    <td>
+                        <span class="badge" style="background: 
+                            {% if attendance.status == 'present' %}#00ff88
+                            {% elif attendance.status == 'absent' %}#ff3366
+                            {% elif attendance.status == 'late' %}#ffaa00
+                            {% endif %}; 
+                            padding: 5px 15px; border-radius: 20px;">
+                            {{ attendance.status|capitalize }}
+                        </span>
+                    </td>
+                    <td>{{ attendance.teacher.username if attendance.teacher else 'N/A' }}</td>
+                    <td>{{ attendance.notes or 'N/A' }}</td>
+                    <td>
+                        <span class="badge" style="background: 
+                            {% if attendance.sms_status == 'sent' %}#00ff88
+                            {% elif attendance.sms_status == 'failed' %}#ff3366
+                            {% else %}#ffaa00
+                            {% endif %}; 
+                            padding: 5px 15px; border-radius: 20px;">
+                            {{ attendance.sms_status|capitalize }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <small style="color: var(--text-dim);">
+            Showing last {{ attendance_history|length }} attendance records
+        </small>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 30px; color: var(--text-dim);">
+        <i class="fas fa-clipboard" style="font-size: 36px; margin-bottom: 15px;"></i>
+        <h3>No attendance records found</h3>
+        <p>This student hasn't been marked for attendance yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="card-3d" style="margin-top: 30px;">
+    <h3 style="color: var(--primary); margin-bottom: 20px;">
+        <i class="fas fa-bolt"></i> Quick Actions
+    </h3>
+    
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('take_attendance') }}?class={{ student.class_name }}&section={{ student.section }}" 
+           class="btn-3d btn-success">
+            <i class="fas fa-clipboard-check"></i> Mark Attendance
+        </a>
+        
+        <a href="sms:{{ student.father_phone }}" class="btn-3d btn-warning">
+            <i class="fas fa-comment"></i> Send SMS
+        </a>
+        
+        <a href="{{ url_for('my_students') }}?class={{ student.class_name }}&section={{ student.section }}" 
+           class="btn-3d btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Class List
+        </a>
+    </div>
+</div>
+{% endblock %}

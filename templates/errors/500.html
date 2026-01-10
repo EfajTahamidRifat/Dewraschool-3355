@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 100px 20px;">
+    <div class="card-3d" style="max-width: 500px; margin: 0 auto;">
+        <div style="font-size: 72px; color: var(--danger); margin-bottom: 20px;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <h1 style="color: var(--danger); margin-bottom: 20px;">500 - Server Error</h1>
+        
+        <p style="color: var(--text); margin-bottom: 30px;">
+            Something went wrong on our servers. 
+            Our team has been notified and is working to fix the issue.
+        </p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('dashboard') }}" class="btn-3d btn-primary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+            <a href="{{ url_for('index') }}" class="btn-3d btn-success">
+                <i class="fas fa-school"></i> Homepage
+            </a>
+            <button onclick="window.location.reload()" class="btn-3d btn-warning">
+                <i class="fas fa-redo"></i> Try Again
+            </button>
+        </div>
+        
+        <div style="margin-top: 40px; padding: 20px; background: rgba(255,51,102,0.1); border-radius: 10px;">
+            <h4 style="color: var(--danger); margin-bottom: 10px;">
+                <i class="fas fa-life-ring"></i> Technical Support
+            </h4>
+            <p style="color: var(--text-dim); margin: 0; font-size: 14px;">
+                If the problem persists, please contact technical support with the error details.
+                <br>
+                <strong>Email:</strong> support@dewra.edu.bd
+                <br>
+                <strong>Phone:</strong> +880 1234 567890
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

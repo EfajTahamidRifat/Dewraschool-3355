@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Custom SMS Messages - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-comment-alt"></i> Custom SMS Messages
+    </h1>
+    
+    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+        <h3 style="color: var(--accent); margin-bottom: 15px;">
+            <i class="fas fa-info-circle"></i> Available Placeholders
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Student Name]</code>
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Roll]</code>
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Class]</code>
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Date]</code>
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Day]</code>
+            <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: var(--primary);">[Status]</code>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+        {% for message in messages %}
+        <div class="card-3d" style="margin: 0;">
+            <h3 style="color: var(--primary); text-transform: capitalize; margin-bottom: 15px;">
+                <i class="fas fa-{{ 'check-circle' if message.message_type == 'present' else 'times-circle' if message.message_type == 'absent' else 'clock' if message.message_type == 'late' else 'envelope' }}"></i>
+                {{ message.message_type }} Message
+            </h3>
+            
+            <form method="POST" action="{{ url_for('custom_messages') }}">
+                <input type="hidden" name="message_type" value="{{ message.message_type }}">
+                
+                <div class="form-group">
+                    <label class="form-label">Message Text</label>
+                    <textarea name="message_text" class="form-control" rows="6" required>{{ message.message_text }}</textarea>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-3d btn-success" style="width: 100%; padding: 12px;">
+                        <i class="fas fa-save"></i> Update {{ message.message_type|capitalize }} Message
+                    </button>
+                </div>
+            </form>
+            
+            <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.1); border-radius: 10px;">
+                <p style="color: var(--text-dim); margin: 0; font-size: 14px;">
+                    Last updated: {{ message.updated_at.strftime('%d %b %Y, %I:%M %p') }}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="card-3d" style="margin-top: 30px;">
+        <h3 style="color: var(--primary); margin-bottom: 15px;">
+            <i class="fas fa-lightbulb"></i> Message Examples
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div style="padding: 15px; background: rgba(0,255,136,0.1); border-radius: 10px;">
+                <h4 style="color: var(--success);">Present Example</h4>
+                <p style="color: var(--text); font-size: 14px;">
+                    Dear Guardian, your child [Student Name], Roll [Roll], is present today in class [Class]. - Dewra High School
+                </p>
+            </div>
+            
+            <div style="padding: 15px; background: rgba(255,51,102,0.1); border-radius: 10px;">
+                <h4 style="color: var(--danger);">Absent Example</h4>
+                <p style="color: var(--text); font-size: 14px;">
+                    Dear Guardian, your child [Student Name], Roll [Roll], is absent today in class [Class]. Please inform school if there is any issue. - Dewra High School
+                </p>
+            </div>
+            
+            <div style="padding: 15px; background: rgba(255,170,0,0.1); border-radius: 10px;">
+                <h4 style="color: var(--warning);">Late Example</h4>
+                <p style="color: var(--text); font-size: 14px;">
+                    Dear Guardian, your child [Student Name], Roll [Roll], is late today in class [Class]. Please ensure timely arrival. - Dewra High School
+                </p>
+            </div>
+            
+            <div style="padding: 15px; background: rgba(0,212,255,0.1); border-radius: 10px;">
+                <h4 style="color: var(--primary);">General Example</h4>
+                <p style="color: var(--text); font-size: 14px;">
+                    Dear Guardian, this is a message from Dewra High School regarding your child [Student Name]. Please check the school notice board for updates.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

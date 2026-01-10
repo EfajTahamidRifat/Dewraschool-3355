@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}My Students - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-user-graduate"></i> My Students
+    </h1>
+    
+    <!-- Class Selection -->
+    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+        <h3 style="color: var(--accent); margin-bottom: 15px;">
+            <i class="fas fa-filter"></i> Select Class & Section
+        </h3>
+        
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            {% for class_name, sections in assigned_classes.items() %}
+                {% for section in sections %}
+                <a href="?class={{ class_name }}&section={{ section }}" 
+                   class="btn-3d {{ 'btn-primary' if class_name == selected_class and section == selected_section else '' }}" 
+                   style="padding: 15px 25px;">
+                    Class {{ class_name }}-{{ section }}
+                    {% set count = namespace(total=0) %}
+                    {% for s in students if s.class_name == class_name and s.section == section %}
+                        {% set count.total = count.total + 1 %}
+                    {% endfor %}
+                    <span class="badge" style="background: rgba(255,255,255,0.2); margin-left: 10px; padding: 2px 8px; border-radius: 10px;">
+                        {{ count.total }}
+                    </span>
+                </a>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Students List -->
+    {% if selected_class and selected_section %}
+    <div style="margin-bottom: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--primary);">
+                <i class="fas fa-users"></i> Class {{ selected_class }}-{{ selected_section }}
+                <small style="color: var(--text-dim); margin-left: 10px;">({{ students|length }} students)</small>
+            </h2>
+            
+            <a href="{{ url_for('take_attendance') }}?class={{ selected_class }}&section={{ selected_section }}" 
+               class="btn-3d btn-success">
+                <i class="fas fa-clipboard-check"></i> Take Attendance
+            </a>
+        </div>
+        
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table-3d">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Father's Name</th>
+                        <th>Father's Phone</th>
+                        <th>Mother's Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.roll_number }}</td>
+                        <td>
+                            <img src="{{ url_for('static', filename=student.photo) if student.photo else 'https://i.supaimg.com/5838a1ce-b184-48bc-b370-5250b7e25a58.png' }}" 
+                                 style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary);">
+                        </td>
+                        <td>
+                            <strong>{{ student.name }}</strong>
+                            {% if student.date_of_birth %}
+                            <br>
+                            <small style="color: var(--text-dim);">
+                                Age: {{ ((datetime.now().date() - student.date_of_birth).days // 365) }} years
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>{{ student.father_name or 'N/A' }}</td>
+                        <td>
+                            <a href="tel:{{ student.father_phone }}" style="color: var(--primary);">
+                                {{ student.father_phone }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if student.mother_phone %}
+                            <a href="tel:{{ student.mother_phone }}" style="color: var(--secondary);">
+                                {{ student.mother_phone }}
+                            </a>
+                            {% else %}
+                            <span style="color: var(--text-dim);">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 10px;">
+                                <a href="{{ url_for('view_student', student_id=student.id) }}" 
+                                   class="btn-3d btn-primary" style="padding: 8px 15px;">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="sms:{{ student.father_phone }}" 
+                                   class="btn-3d btn-warning" style="padding: 8px 15px;">
+                                    <i class="fas fa-sms"></i> SMS
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Export Options -->
+        <div style="margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+            <h4 style="color: var(--accent); margin-bottom: 15px;">
+                <i class="fas fa-download"></i> Export Student List
+            </h4>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button onclick="exportToPDF()" class="btn-3d btn-danger">
+                    <i class="fas fa-file-pdf"></i> Export as PDF
+                </button>
+                <button onclick="exportToExcel()" class="btn-3d btn-success">
+                    <i class="fas fa-file-excel"></i> Export as Excel
+                </button>
+                <button onclick="printList()" class="btn-3d btn-primary">
+                    <i class="fas fa-print"></i> Print List
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 50px; color: var(--text-dim);">
+            <i class="fas fa-user-slash" style="font-size: 48px; margin-bottom: 20px;"></i>
+            <h3>No students found</h3>
+            <p>No students are enrolled in this class section yet</p>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: var(--text-dim);">
+        <i class="fas fa-school" style="font-size: 48px; margin-bottom: 20px;"></i>
+        <h3>Select a class</h3>
+        <p>Choose a class and section from the filters above to view students</p>
+    </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+function exportToPDF() {
+    alert('PDF export feature coming soon!');
+}
+
+function exportToExcel() {
+    alert('Excel export feature coming soon!');
+}
+
+function printList() {
+    window.print();
+}
+</script>
+{% endblock %}
+{% endblock %}

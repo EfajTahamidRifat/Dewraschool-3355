@@ -1,0 +1,281 @@
+/* Mobile-specific styles for Dewra Attendance System */
+
+/* Prevent text size adjustment on orientation change */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Better touch targets */
+button, 
+a, 
+input[type="submit"], 
+input[type="button"], 
+input[type="reset"] {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* Form elements touch optimization */
+select,
+textarea,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"] {
+    font-size: 16px !important; /* Prevent zoom on iOS */
+    padding: 12px 15px !important;
+}
+
+/* Hide unnecessary elements on mobile */
+@media screen and (max-width: 768px) {
+    .desktop-only {
+        display: none !important;
+    }
+    
+    /* Optimize table for mobile */
+    .table-scrollable {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -15px;
+        padding: 0 15px;
+    }
+    
+    /* Stack grid items on mobile */
+    .grid-mobile-stack {
+        grid-template-columns: 1fr !important;
+    }
+    
+    /* Reduce padding on mobile */
+    .container-mobile {
+        padding: 10px !important;
+    }
+    
+    /* Adjust card padding */
+    .card-3d {
+        padding: 15px !important;
+        margin: 10px 0 !important;
+    }
+    
+    /* Adjust header */
+    .header-content {
+        padding: 10px !important;
+    }
+    
+    /* Adjust footer */
+    .footer {
+        padding: 20px 15px !important;
+    }
+    
+    /* Hide complex animations on low-end devices */
+    .floating-shape,
+    .animated-bg {
+        display: none;
+    }
+}
+
+/* iPhone X and newer safe areas */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: min(0vmin, env(safe-area-inset-left));
+        padding-right: min(0vmin, env(safe-area-inset-right));
+        padding-top: min(0vmin, env(safe-area-inset-top));
+        padding-bottom: min(0vmin, env(safe-area-inset-bottom));
+    }
+}
+
+/* Landscape mode adjustments */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .header {
+        position: static !important;
+    }
+    
+    .mobile-menu-btn {
+        bottom: 10px !important;
+        right: 10px !important;
+        width: 50px !important;
+        height: 50px !important;
+    }
+    
+    .mobile-menu {
+        bottom: 70px !important;
+        right: 10px !important;
+    }
+}
+
+/* Very small screens */
+@media screen and (max-width: 360px) {
+    .school-name {
+        font-size: 16px !important;
+    }
+    
+    .logo {
+        width: 35px !important;
+        height: 35px !important;
+    }
+    
+    .nav-btn {
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+    }
+    
+    .stat-card {
+        padding: 15px !important;
+    }
+    
+    .stat-value {
+        font-size: 24px !important;
+    }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Ensure images are sharp */
+    img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --dark: #0a0e27;
+        --darker: #060918;
+        --light: #e0e6ff;
+        --gray: #8891b5;
+    }
+}
+
+/* Print styles */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .card-3d {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        background: white !important;
+    }
+}
+
+/* Loading animation for slow networks */
+.skeleton-loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Swipe gestures for touch devices */
+.swipe-area {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Better focus states for touch */
+:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Responsive typography */
+@media screen and (max-width: 768px) {
+    h1 { font-size: 1.8rem !important; }
+    h2 { font-size: 1.5rem !important; }
+    h3 { font-size: 1.3rem !important; }
+    p, li { font-size: 0.95rem !important; }
+}
+
+/* Loading state for buttons */
+button.loading {
+    position: relative;
+    color: transparent !important;
+}
+
+button.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: button-spin 0.6s linear infinite;
+}
+
+@keyframes button-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Form error states */
+input.error,
+select.error,
+textarea.error {
+    border-color: #ff3366 !important;
+    background: rgba(255, 51, 102, 0.1) !important;
+}
+
+/* Accessibility improvements */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    :root {
+        --primary: #00a8ff;
+        --secondary: #ff00aa;
+        --accent: #00ff00;
+    }
+}

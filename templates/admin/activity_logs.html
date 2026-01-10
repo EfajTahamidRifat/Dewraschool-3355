@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Logs - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-history"></i> System Activity Logs
+    </h1>
+    
+    <!-- Filters -->
+    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div>
+                <label class="form-label">Filter by User</label>
+                <select id="userFilter" class="form-control" onchange="updateFilters()">
+                    <option value="all">All Users</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}" {% if user_filter == user.id|string %}selected{% endif %}>
+                        {{ user.username }} ({{ user.role }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="form-label">Filter by Action</label>
+                <select id="actionFilter" class="form-control" onchange="updateFilters()">
+                    <option value="all">All Actions</option>
+                    {% for action in actions %}
+                    <option value="{{ action }}" {% if action_filter == action %}selected{% endif %}>
+                        {{ action|capitalize }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="form-label">Filter by Date</label>
+                <input type="date" id="dateFilter" class="form-control" 
+                       value="{{ date_filter }}" onchange="updateFilters()">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Activity Logs Table -->
+    <div class="table-responsive">
+        <table class="table-3d">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs.items %}
+                <tr>
+                    <td>
+                        {{ log.created_at.strftime('%H:%M') }}<br>
+                        <small style="color: var(--text-dim);">{{ log.created_at.strftime('%d/%m/%y') }}</small>
+                    </td>
+                    <td>
+                        {% if log.user %}
+                        <strong>{{ log.user.username }}</strong><br>
+                        <small style="color: var(--text-dim);">{{ log.user.role }}</small>
+                        {% else %}
+                        <span style="color: var(--text-dim);">System</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge" style="background: 
+                            {% if log.action == 'login' %}#00ff88
+                            {% elif log.action == 'logout' %}#ffaa00
+                            {% elif log.action == 'create' or log.action == 'add' %}#00d4ff
+                            {% elif log.action == 'update' or log.action == 'edit' %}#ff00ea
+                            {% elif log.action == 'delete' %}#ff3366
+                            {% else %}rgba(0,212,255,0.2){% endif %}; 
+                            padding: 5px 15px; border-radius: 20px;">
+                            {{ log.action|capitalize }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if log.module %}
+                        <span style="color: var(--text);">{{ log.module|capitalize }}</span>
+                        {% else %}
+                        <span style="color: var(--text-dim);">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span title="{{ log.details }}" style="cursor: help;">
+                            {{ log.details[:50] }}{% if log.details|length > 50 %}...{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <code style="color: var(--text-dim);">{{ log.ip_address }}</code>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    <div style="display: flex; justify-content: center; margin-top: 30px;">
+        <nav>
+            <ul style="display: flex; list-style: none; gap: 10px;">
+                {% if logs.has_prev %}
+                <li>
+                    <a href="?page={{ logs.prev_num }}&user={{ user_filter }}&action={{ action_filter }}&date={{ date_filter }}" 
+                       class="btn-3d btn-primary" style="padding: 10px 15px;">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in logs.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        {% if page_num != logs.page %}
+                        <li>
+                            <a href="?page={{ page_num }}&user={{ user_filter }}&action={{ action_filter }}&date={{ date_filter }}" 
+                               class="btn-3d" style="padding: 10px 15px; background: rgba(0,0,0,0.2);">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li>
+                            <span class="btn-3d btn-primary" style="padding: 10px 15px;">
+                                {{ page_num }}
+                            </span>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if logs.has_next %}
+                <li>
+                    <a href="?page={{ logs.next_num }}&user={{ user_filter }}&action={{ action_filter }}&date={{ date_filter }}" 
+                       class="btn-3d btn-primary" style="padding: 10px 15px;">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    
+    <div style="margin-top: 40px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+        <h3 style="color: var(--primary); margin-bottom: 15px;">
+            <i class="fas fa-info-circle"></i> About Activity Logs
+        </h3>
+        <p style="color: var(--text);">
+            Activity logs track all important actions in the system for security and audit purposes. 
+            Logs are automatically recorded for:
+        </p>
+        <ul style="color: var(--text-dim); padding-left: 20px;">
+            <li>User login and logout</li>
+            <li>Adding, editing, or deleting records</li>
+            <li>Configuration changes</li>
+            <li>SMS operations</li>
+            <li>Attendance marking</li>
+        </ul>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function updateFilters() {
+    const userFilter = document.getElementById('userFilter').value;
+    const actionFilter = document.getElementById('actionFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    window.location.href = `?user=${userFilter}&action=${actionFilter}&date=${dateFilter}`;
+}
+</script>
+{% endblock %}
+{% endblock %}

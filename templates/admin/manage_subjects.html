@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Subjects - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-book"></i> Manage Subjects
+    </h1>
+    
+    <div style="text-align: right; margin-bottom: 20px;">
+        <button type="button" class="btn-3d btn-success" onclick="showAddSubjectModal()">
+            <i class="fas fa-plus"></i> Add New Subject
+        </button>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        {% for subject in subjects %}
+        <div class="card-3d" style="margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <h3 style="color: var(--primary); margin: 0;">
+                        {{ subject.name }}
+                    </h3>
+                    <p style="color: var(--text-dim); margin: 5px 0 0 0;">
+                        Code: {{ subject.code }}
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="editSubject({{ subject.id }})" class="btn-3d btn-warning" style="padding: 8px 15px;">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('manage_subjects') }}" style="display: inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="subject_id" value="{{ subject.id }}">
+                        <button type="submit" class="btn-3d btn-danger" style="padding: 8px 15px;"
+                                onclick="return confirm('Delete subject: {{ subject.name }}?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            {% if subject.description %}
+            <div style="margin-top: 15px;">
+                <p style="color: var(--text);">{{ subject.description }}</p>
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; color: var(--text-dim); font-size: 14px;">
+                <span>
+                    <i class="fas fa-calendar"></i> 
+                    {{ subject.created_at.strftime('%d %b %Y') }}
+                </span>
+                <span>
+                    {% set assignment_count = subject.assignments|length %}
+                    <i class="fas fa-link"></i> 
+                    {{ assignment_count }} assignment{{ 's' if assignment_count != 1 }}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Subject Modal -->
+<div id="addSubjectModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center;">
+    <div class="card-3d" style="max-width: 500px; width: 90%;">
+        <h2 style="margin-bottom: 20px; color: var(--primary);">
+            <i class="fas fa-plus-circle"></i> Add New Subject
+        </h2>
+        
+        <form method="POST" action="{{ url_for('manage_subjects') }}">
+            <input type="hidden" name="action" value="add">
+            
+            <div class="form-group">
+                <label class="form-label">Subject Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Subject Code</label>
+                <input type="text" name="code" class="form-control" required style="text-transform: uppercase;">
+                <small style="color: var(--text-dim);">Unique code (e.g., BAN, ENG, MAT)</small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" class="btn-3d btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Subject
+                </button>
+                <button type="button" class="btn-3d btn-danger" onclick="closeAddSubjectModal()" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function showAddSubjectModal() {
+    document.getElementById('addSubjectModal').style.display = 'flex';
+}
+
+function closeAddSubjectModal() {
+    document.getElementById('addSubjectModal').style.display = 'none';
+}
+
+function editSubject(subjectId) {
+    // Implement edit functionality
+    alert('Edit feature for subject ID: ' + subjectId);
+}
+</script>
+{% endblock %}
+{% endblock %}

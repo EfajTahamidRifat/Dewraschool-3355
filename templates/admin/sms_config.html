@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}SMS Configuration - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+                    <h4>📱 SMS Gateway Configuration</h4>
+                    <span class="badge badge-lg" style="background: {{ school_settings.theme_color }}">
+                        {{ smsgate_status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- SMSGate Info Alert -->
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <strong>ℹ️ SMSGate Integration</strong><br>
+                        This system uses <strong>SMSGate</strong> for sending SMS. Configure your credentials in environment variables:
+                        <ul class="mb-0 mt-2">
+                            <li><code>SMSGATE_USERNAME</code> - Your SMSGate username</li>
+                            <li><code>SMSGATE_PASSWORD</code> - Your SMSGate password</li>
+                        </ul>
+                        <a href="https://sms-gate.app" target="_blank" class="alert-link">Visit SMSGate →</a>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- SMS Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h2 class="mb-0">{{ sms_stats.total }}</h2>
+                                    <p class="text-muted mb-0">Total SMS</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center" style="border-left: 3px solid #00cc66;">
+                                <div class="card-body">
+                                    <h2 class="mb-0 text-success">{{ sms_stats.sent }}</h2>
+                                    <p class="text-muted mb-0">Sent</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center" style="border-left: 3px solid #ff3366;">
+                                <div class="card-body">
+                                    <h2 class="mb-0 text-danger">{{ sms_stats.failed }}</h2>
+                                    <p class="text-muted mb-0">Failed</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center" style="border-left: 3px solid #ffaa00;">
+                                <div class="card-body">
+                                    <h2 class="mb-0 text-warning">{{ sms_stats.pending }}</h2>
+                                    <p class="text-muted mb-0">Pending</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuration Form -->
+                    <form method="POST" class="mt-4">
+                        <input type="hidden" name="action" value="update">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">API Key (Legacy - Not used for SMSGate)</label>
+                                <input type="text" class="form-control" name="api_key" 
+                                       value="{{ config.api_key or '' }}" 
+                                       placeholder="Not required for SMSGate" disabled>
+                                <small class="text-muted">SMSGate uses JWT authentication via environment variables</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Device ID (Legacy - Not used for SMSGate)</label>
+                                <input type="text" class="form-control" name="device_id" 
+                                       value="{{ config.device_id or '' }}" 
+                                       placeholder="Not required for SMSGate" disabled>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Max Concurrent Requests</label>
+                                <input type="number" class="form-control" name="max_concurrent" 
+                                       value="{{ config.max_concurrent }}" min="1" max="50" required>
+                                <small class="text-muted">How many SMS to send in parallel (1-50)</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Rate Limit (per minute)</label>
+                                <input type="number" class="form-control" name="rate_limit_per_minute" 
+                                       value="{{ config.rate_limit_per_minute }}" min="1" max="300" required>
+                                <small class="text-muted">Maximum SMS per minute (1-300)</small>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="enabled" 
+                                   id="sms_enabled" {% if config.enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="sms_enabled">
+                                Enable SMS Service
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Configuration
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Test SMS -->
+                    <h5 class="mb-3">🧪 Test SMS</h5>
+                    <form method="POST" class="row g-3">
+                        <input type="hidden" name="action" value="test">
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="test_phone" 
+                                   placeholder="+8801XXXXXXXXX" required 
+                                   pattern="(\+8801|01)[0-9]{9}">
+                            <small class="text-muted">Format: +8801XXXXXXXXX or 01XXXXXXXXX</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Test Message</label>
+                            <input type="text" class="form-control" name="test_message" 
+                                   value="Test SMS from Dewra High School Attendance System" 
+                                   maxlength="160" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane"></i> Send Test SMS
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Recent SMS Logs -->
+                    <h5 class="mb-3">📋 Recent SMS Logs</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>Phone</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Response</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.sent_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td><code>{{ log.phone }}</code></td>
+                                    <td>{{ log.message[:50] }}{% if log.message|length > 50 %}...{% endif %}</td>
+                                    <td>
+                                        {% if log.status == 'sent' %}
+                                            <span class="badge bg-success">✓ Sent</span>
+                                        {% elif log.status == 'failed' %}
+                                            <span class="badge bg-danger">✗ Failed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">⏳ Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ log.response[:30] if log.response else 'N/A' }}
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No SMS logs yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 15px;
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .alert-info {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 255, 136, 0.1));
+        border-left: 4px solid {{ school_settings.theme_color }};
+    }
+    
+    .btn-primary {
+        background: {{ school_settings.theme_color }};
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        background: {{ school_settings.secondary_color }};
+    }
+</style>
+{% endblock %}

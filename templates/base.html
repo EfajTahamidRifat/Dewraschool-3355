@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}Dewra High School - Smart Attendance System{% endblock %}</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Styles -->
+    <style>
+        :root {
+            --primary: {{ school.theme_color if school and school.theme_color else '#00d4ff' }};
+            --secondary: {{ school.secondary_color if school and school.secondary_color else '#ff00ea' }};
+            --accent: {{ school.accent_color if school and school.accent_color else '#00ff88' }};
+            --dark: #0a0e27;
+            --darker: #060918;
+            --light: #e0e6ff;
+            --gray: #8891b5;
+            --success: #00cc66;
+            --danger: #ff3366;
+            --warning: #ffaa00;
+            --info: #00d4ff;
+            --card-bg: rgba(20, 25, 50, 0.95);
+            --card-border: rgba(0, 212, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 234, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid white;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .mobile-menu-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--card-border);
+            border-radius: 15px;
+            padding: 15px;
+            display: none;
+            z-index: 999;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            min-width: 200px;
+        }
+
+        .mobile-menu.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mobile-menu-item {
+            display: block;
+            padding: 12px 15px;
+            color: var(--light);
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .mobile-menu-item:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .mobile-menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.95) 0%, rgba(26, 31, 58, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--card-border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                        0 0 20px rgba(0, 212, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            animation: pulse 2s infinite;
+            object-fit: cover;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.8); }
+        }
+
+        .school-name {
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(255, 0, 234, 0.2));
+            border: 1px solid var(--card-border);
+            color: var(--light);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(255, 0, 234, 0.3));
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            object-fit: cover;
+        }
+
+        .username {
+            font-weight: 500;
+            color: var(--light);
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+            animation: slideIn 0.5s;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .alert-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .alert-info {
+            border-color: var(--info);
+            color: var(--info);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.95), rgba(6, 9, 24, 0.95));
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 50px;
+            border-top: 2px solid var(--card-border);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .footer-text {
+            color: var(--gray);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Loader */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        .loader-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(0, 212, 255, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-quote {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--primary);
+            text-align: center;
+            font-style: italic;
+            max-width: 500px;
+            padding: 0 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .header-content {
+                padding: 15px;
+            }
+            
+            .school-name {
+                font-size: 20px;
+            }
+            
+            .nav-btn {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .user-info {
+                padding: 5px 10px;
+                font-size: 14px;
+            }
+            
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .school-name {
+                font-size: 18px;
+            }
+            
+            .logo {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .nav-btn {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .main-content {
+                padding: 15px 10px;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        .btn-3d, .nav-btn, .mobile-menu-item {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Prevent zoom on mobile inputs */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Better scrolling on mobile */
+        html {
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Loader Overlay -->
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+        <div class="loader-quote" id="loader-quote">Loading system...</div>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="{{ url_for('static', filename='uploads/logo.png') if school and school.school_logo and not school.school_logo.startswith('http') else (school.school_logo if school else 'https://i.supaimg.com/5838a1ce-b184-48bc-b370-5250b7e25a58.png') }}" 
+                     alt="Dewra High School" 
+                     class="logo"
+                     onerror="this.src='https://i.supaimg.com/5838a1ce-b184-48bc-b370-5250b7e25a58.png'">
+                <span class="school-name">Dewra High School</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="{{ url_for('dashboard') }}" class="nav-btn">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                
+                {% if current_user.role == 'super_admin' %}
+                <a href="{{ url_for('manage_teachers') }}" class="nav-btn">
+                    <i class="fas fa-users"></i> Teachers
+                </a>
+                <a href="{{ url_for('manage_students') }}" class="nav-btn">
+                    <i class="fas fa-user-graduate"></i> Students
+                </a>
+                <a href="{{ url_for('sms_config') }}" class="nav-btn">
+                    <i class="fas fa-sms"></i> SMS
+                </a>
+                {% else %}
+                <a href="{{ url_for('take_attendance') }}" class="nav-btn">
+                    <i class="fas fa-check-circle"></i> Attendance
+                </a>
+                <a href="{{ url_for('my_students') }}" class="nav-btn">
+                    <i class="fas fa-users"></i> My Students
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('teacher_profile') if current_user.role == 'teacher' else url_for('system_settings') }}" class="nav-btn">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                
+                <div class="user-info">
+                    {% if current_user.profile_image %}
+                    <img src="{{ url_for('static', filename=current_user.profile_image) }}" 
+                         alt="{{ current_user.username }}" 
+                         class="user-avatar">
+                    {% else %}
+                    <div class="user-avatar" style="background: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    {% endif %}
+                    <span class="username">{{ current_user.username }}</span>
+                </div>
+                
+                <a href="{{ url_for('logout') }}" class="nav-btn" style="background: rgba(255, 51, 102, 0.2);">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message|safe }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-links">
+            <span class="footer-text">
+                <i class="fas fa-school"></i> {{ school.school_name if school else 'Dewra High School' }}
+            </span>
+            <span class="footer-text">|</span>
+            <a href="https://www.facebook.com/saifulhawlader.268" target="_blank" class="footer-link">
+                <i class="fab fa-facebook"></i> Imagination of Saiful Hawlader
+            </a>
+            <span class="footer-text">|</span>
+            <span class="footer-link">
+                <i class="fas fa-heart"></i> Long live Dewra high school
+            </span>
+        </div>
+        <p class="footer-text">
+            {{ school.school_address if school else 'ভাংগা, ফরিদপুর' }} | 
+            Established {{ school.established_year if school else 1970 }}
+        </p>
+        <p class="footer-text">&copy; {{ datetime.now().year }} Dewra High School. All rights reserved.</p>
+    </footer>
+
+    <!-- Mobile Menu Button -->
+    {% if current_user.is_authenticated %}
+    <div class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{{ url_for('dashboard') }}" class="mobile-menu-item">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        
+        {% if current_user.role == 'super_admin' %}
+        <a href="{{ url_for('manage_teachers') }}" class="mobile-menu-item">
+            <i class="fas fa-users"></i> Teachers
+        </a>
+        <a href="{{ url_for('manage_students') }}" class="mobile-menu-item">
+            <i class="fas fa-user-graduate"></i> Students
+        </a>
+        <a href="{{ url_for('sms_config') }}" class="mobile-menu-item">
+            <i class="fas fa-sms"></i> SMS
+        </a>
+        {% else %}
+        <a href="{{ url_for('take_attendance') }}" class="mobile-menu-item">
+            <i class="fas fa-check-circle"></i> Attendance
+        </a>
+        <a href="{{ url_for('my_students') }}" class="mobile-menu-item">
+            <i class="fas fa-users"></i> My Students
+        </a>
+        {% endif %}
+        
+        <a href="{{ url_for('teacher_profile') if current_user.role == 'teacher' else url_for('system_settings') }}" class="mobile-menu-item">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+        
+        <a href="{{ url_for('logout') }}" class="mobile-menu-item" style="color: #ff3366;">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- JavaScript -->
+    <script>
+        // Motivational quotes for loader
+        const quotes = [
+            "Education is the most powerful weapon which you can use to change the world. - Nelson Mandela",
+            "The beautiful thing about learning is that no one can take it away from you. - B.B. King",
+            "Teachers plant the seeds of knowledge that grow forever.",
+            "Every student is a star waiting to shine! ✨",
+            "Learning is a treasure that will follow its owner everywhere.",
+            "The mind is not a vessel to be filled, but a fire to be kindled. - Plutarch",
+            "Education is not preparation for life; education is life itself. - John Dewey",
+            "Let's make today's class unforgettable! 🚀",
+            "Your attention builds their confidence! 💫",
+            "Today's attendance shapes tomorrow's leaders! 🎯"
+        ];
+
+        // Loader functions
+        function showLoader() {
+            const loader = document.getElementById('loader');
+            const quote = document.getElementById('loader-quote');
+            quote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+            loader.classList.add('active');
+        }
+
+        function hideLoader() {
+            const loader = document.getElementById('loader');
+            loader.classList.remove('active');
+        }
+
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('show');
+                    this.innerHTML = mobileMenu.classList.contains('show') 
+                        ? '<i class="fas fa-times"></i>' 
+                        : '<i class="fas fa-bars"></i>';
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!mobileMenu.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+                        mobileMenu.classList.remove('show');
+                        mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                    }
+                });
+            }
+            
+            // Show loader on form submit
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function() {
+                    showLoader();
+                });
+            });
+            
+            // Show loader on link clicks that might take time
+            const links = document.querySelectorAll('a[href*="download"], a[href*="export"], a[href*="generate"]');
+            links.forEach(link => {
+                link.addEventListener('click', function() {
+                    showLoader();
+                });
+            });
+            
+            // Hide loader when page is loaded
+            window.addEventListener('load', function() {
+                setTimeout(hideLoader, 500);
+            });
+            
+            // Auto-hide flash messages after 5 seconds
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(50px)';
+                    setTimeout(() => alert.remove(), 500);
+                });
+            }, 5000);
+            
+            // Add touch feedback to buttons
+            const buttons = document.querySelectorAll('.btn-3d, .nav-btn, .mobile-menu-item');
+            buttons.forEach(btn => {
+                btn.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.style.transform = '';
+                });
+            });
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type}`;
+            notification.innerHTML = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.style.maxWidth = '300px';
+            notification.style.boxShadow = '0 5px 20px rgba(0,0,0,0.3)';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(50px)';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Celebration effects
+        function celebrate() {
+            const colors = ['#00d4ff', '#ff00ea', '#00ff88', '#ffaa00', '#ff3366'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '0';
+                confetti.style.zIndex = '9998';
+                confetti.style.pointerEvents = 'none';
+                
+                document.body.appendChild(confetti);
+                
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${Math.random() * 300 + 100}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 1000 + 1000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance History - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-history"></i> Attendance History
+    </h1>
+    
+    <!-- Filters -->
+    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div>
+                <label class="form-label">Filter by Class</label>
+                <select id="classFilter" class="form-control" onchange="updateFilters()">
+                    <option value="all">All Classes</option>
+                    {% for class_name, sections in assigned_classes.items() %}
+                    <option value="{{ class_name }}" {% if class_filter == class_name %}selected{% endif %}>
+                        Class {{ class_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="form-label">Filter by Subject</label>
+                <select id="subjectFilter" class="form-control" onchange="updateFilters()">
+                    <option value="all">All Subjects</option>
+                    {% for subject in all_subjects %}
+                    <option value="{{ subject.id }}" {% if subject_filter == subject.id|string %}selected{% endif %}>
+                        {{ subject.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="form-label">Filter by Date</label>
+                <input type="date" id="dateFilter" class="form-control" 
+                       value="{{ date_filter }}" onchange="updateFilters()">
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ url_for('take_attendance') }}" class="btn-3d btn-success">
+                <i class="fas fa-plus-circle"></i> Take New Attendance
+            </a>
+        </div>
+    </div>
+    
+    <!-- Attendance History -->
+    {% if attendance_history.items %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+        {% for session in attendance_history.items %}
+        <div class="card-3d" style="margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                <div>
+                    <h3 style="color: var(--primary); margin: 0;">
+                        Class {{ session.class_name }}-{{ session.section }}
+                    </h3>
+                    <p style="color: var(--text-dim); margin: 5px 0;">
+                        {{ session.date.strftime('%A, %d %B %Y') }}
+                    </p>
+                </div>
+                <span class="badge" style="background: rgba(0,212,255,0.2); padding: 5px 15px; border-radius: 20px;">
+                    {{ session.subject.name if session.subject else 'N/A' }}
+                </span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0;">
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: var(--primary);">
+                        {{ session.total_students }}
+                    </div>
+                    <div style="color: var(--text-dim); font-size: 12px;">Total</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: var(--success);">
+                        {{ session.present_count }}
+                    </div>
+                    <div style="color: var(--text-dim); font-size: 12px;">Present</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: var(--danger);">
+                        {{ session.absent_count }}
+                    </div>
+                    <div style="color: var(--text-dim); font-size: 12px;">Absent</div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 10px; margin: 15px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-dim);">Attendance Rate:</span>
+                    <span style="color: var(--text); font-weight: bold;">
+                        {% if session.total_students > 0 %}
+                            {{ (session.present_count / session.total_students * 100)|round(1) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </span>
+                </div>
+                <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 5px;">
+                    <div style="height: 100%; width: {% if session.total_students > 0 %}{{ (session.present_count / session.total_students * 100)|round(1) }}{% else %}0{% endif %}%; 
+                         background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 4px;"></div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                {% if session.pdf_generated %}
+                <a href="{{ session.pdf_url if session.pdf_url else url_for('download_attendance_pdf', 
+                      class_name=session.class_name, section=session.section, 
+                      date=session.date.strftime('%Y-%m-%d'), subject_id=session.subject_id) }}" 
+                   target="_blank" class="btn-3d btn-primary" style="flex: 1; padding: 10px;">
+                    <i class="fas fa-download"></i> Download PDF
+                </a>
+                {% else %}
+                <a href="{{ url_for('download_attendance_pdf', 
+                      class_name=session.class_name, section=session.section, 
+                      date=session.date.strftime('%Y-%m-%d'), subject_id=session.subject_id) }}" 
+                   class="btn-3d btn-warning" style="flex: 1; padding: 10px;">
+                    <i class="fas fa-file-pdf"></i> Generate PDF
+                </a>
+                {% endif %}
+                
+                <button onclick="viewAttendanceDetails({{ session.id }})" 
+                        class="btn-3d" style="flex: 1; padding: 10px; background: rgba(0,0,0,0.2);">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    <div style="display: flex; justify-content: center; margin-top: 30px;">
+        <nav>
+            <ul style="display: flex; list-style: none; gap: 10px;">
+                {% if attendance_history.has_prev %}
+                <li>
+                    <a href="?page={{ attendance_history.prev_num }}&class={{ class_filter }}&subject={{ subject_filter }}&date={{ date_filter }}" 
+                       class="btn-3d btn-primary" style="padding: 10px 15px;">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in attendance_history.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        {% if page_num != attendance_history.page %}
+                        <li>
+                            <a href="?page={{ page_num }}&class={{ class_filter }}&subject={{ subject_filter }}&date={{ date_filter }}" 
+                               class="btn-3d" style="padding: 10px 15px; background: rgba(0,0,0,0.2);">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li>
+                            <span class="btn-3d btn-primary" style="padding: 10px 15px;">
+                                {{ page_num }}
+                            </span>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if attendance_history.has_next %}
+                <li>
+                    <a href="?page={{ attendance_history.next_num }}&class={{ class_filter }}&subject={{ subject_filter }}&date={{ date_filter }}" 
+                       class="btn-3d btn-primary" style="padding: 10px 15px;">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: var(--text-dim);">
+        <i class="fas fa-history" style="font-size: 48px; margin-bottom: 20px;"></i>
+        <h3>No attendance records found</h3>
+        <p>Start by taking attendance for your classes</p>
+        <a href="{{ url_for('take_attendance') }}" class="btn-3d btn-success" style="margin-top: 20px;">
+            <i class="fas fa-plus-circle"></i> Take Attendance
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+function updateFilters() {
+    const classFilter = document.getElementById('classFilter').value;
+    const subjectFilter = document.getElementById('subjectFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    window.location.href = `?class=${classFilter}&subject=${subjectFilter}&date=${dateFilter}`;
+}
+
+function viewAttendanceDetails(sessionId) {
+    // Implement details view
+    alert('Viewing details for session ID: ' + sessionId);
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+    <!-- System Statistics -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fas fa-chart-pie"></i> System Statistics
+        </h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-value">{{ stats.total_students }}</div>
+                <div class="stat-label">Active Students</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stat-value">{{ stats.total_teachers }}</div>
+                <div class="stat-label">Active Teachers</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="stat-value">{{ stats.total_attendance }}</div>
+                <div class="stat-label">Attendance Records</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-value">{{ stats.database_size }}</div>
+                <div class="stat-label">Database Size</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+            <h4 style="color: var(--accent); margin-bottom: 10px;">
+                <i class="fas fa-info-circle"></i> System Information
+            </h4>
+            <p style="color: var(--text); margin: 5px 0;">
+                <strong>Flask Version:</strong> <span style="color: var(--text-dim);">1.1.2</span>
+            </p>
+            <p style="color: var(--text); margin: 5px 0;">
+                <strong>Python Version:</strong> <span style="color: var(--text-dim);">3.9+</span>
+            </p>
+            <p style="color: var(--text); margin: 5px 0;">
+                <strong>Last Backup:</strong> 
+                <span style="color: var(--text-dim);">
+                    {% if stats.last_backup %}
+                        {{ stats.last_backup.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </span>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Settings Form -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fas fa-cogs"></i> School Settings
+        </h2>
+        
+        <form method="POST" action="{{ url_for('system_settings') }}" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="update">
+            
+            <div class="form-group">
+                <label class="form-label">School Name</label>
+                <input type="text" name="school_name" class="form-control" value="{{ school_settings.school_name }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">School Logo URL</label>
+                <input type="text" name="school_logo" class="form-control" value="{{ school_settings.school_logo }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">School Address</label>
+                <textarea name="school_address" class="form-control" rows="2">{{ school_settings.school_address }}</textarea>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Established Year</label>
+                    <input type="number" name="established_year" class="form-control" value="{{ school_settings.established_year }}">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Head Teacher Name</label>
+                    <input type="text" name="head_teacher_name" class="form-control" value="{{ school_settings.head_teacher_name }}">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Head Teacher Signature</label>
+                <input type="file" name="head_teacher_signature" class="form-control" accept="image/*">
+                {% if school_settings.head_teacher_signature %}
+                <img src="{{ url_for('static', filename=school_settings.head_teacher_signature) }}" 
+                     style="max-width: 200px; margin-top: 10px; border: 2px solid var(--primary); border-radius: 5px;">
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">School Motto</label>
+                <textarea name="motto" class="form-control" rows="4">{{ school_settings.motto }}</textarea>
+            </div>
+            
+            <h3 style="color: var(--primary); margin: 30px 0 15px 0;">Theme Colors</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Primary Color</label>
+                    <input type="color" name="theme_color" class="form-control" value="{{ school_settings.theme_color }}" 
+                           style="height: 50px; padding: 5px;">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Secondary Color</label>
+                    <input type="color" name="secondary_color" class="form-control" value="{{ school_settings.secondary_color }}" 
+                           style="height: 50px; padding: 5px;">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Accent Color</label>
+                    <input type="color" name="accent_color" class="form-control" value="{{ school_settings.accent_color }}" 
+                           style="height: 50px; padding: 5px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; display: flex; gap: 15px;">
+                <button type="submit" class="btn-3d btn-success" style="flex: 1; padding: 15px;">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                <button type="submit" name="action" value="backup" class="btn-3d btn-primary" style="flex: 1; padding: 15px;">
+                    <i class="fas fa-database"></i> Backup Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Recent Backups -->
+<div class="card-3d" style="margin-top: 30px;">
+    <h2 style="margin-bottom: 30px; color: var(--primary);">
+        <i class="fas fa-history"></i> Recent Backups
+    </h2>
+    
+    {% if recent_backups %}
+    <div class="table-responsive">
+        <table class="table-3d">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for backup in recent_backups %}
+                <tr>
+                    <td>{{ backup.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td>
+                        <span class="badge" style="background: rgba(0,212,255,0.2); padding: 5px 15px; border-radius: 20px;">
+                            {{ backup.backup_type|capitalize }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if backup.file_size %}
+                            {{ (backup.file_size / 1024 / 1024)|round(2) }} MB
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge" style="background: {% if backup.status == 'success' %}#00ff88{% else %}#ff3366{% endif %}; padding: 5px 15px; border-radius: 20px;">
+                            {{ backup.status|capitalize }}
+                        </span>
+                    </td>
+                    <td>{{ backup.details[:100] }}{% if backup.details|length > 100 %}...{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: var(--text-dim);">
+        <i class="fas fa-database" style="font-size: 48px; margin-bottom: 20px;"></i>
+        <h3>No backups found</h3>
+        <p>Create your first backup using the "Backup Now" button</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card-3d" style="margin-top: 30px;">
+    <h3 style="color: var(--primary); margin-bottom: 15px;">
+        <i class="fas fa-exclamation-triangle"></i> Warning
+    </h3>
+    <p style="color: var(--text);">
+        Changing system settings may affect the appearance and functionality of the application. 
+        Make sure you have proper backups before making significant changes.
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dropbox Configuration - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+    <!-- Configuration Form -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fab fa-dropbox"></i> Dropbox Configuration
+        </h2>
+        
+        <form method="POST" action="{{ url_for('dropbox_config') }}">
+            <div class="form-group">
+                <label class="form-label">Access Token</label>
+                <input type="password" name="access_token" class="form-control" 
+                       value="{{ config.access_token if config.access_token else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Refresh Token</label>
+                <input type="password" name="refresh_token" class="form-control" 
+                       value="{{ config.refresh_token if config.refresh_token else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Folder Path</label>
+                <input type="text" name="folder_path" class="form-control" 
+                       value="{{ config.folder_path if config.folder_path else '/attendance' }}">
+                <small style="color: var(--text-dim);">e.g., /attendance or /dewra_school/attendance</small>
+            </div>
+            
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px; color: var(--text);">
+                    <input type="checkbox" name="enabled" {% if config.enabled %}checked{% endif %}>
+                    Enable Dropbox Integration
+                </label>
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <button type="submit" class="btn-3d btn-success" style="width: 100%; padding: 15px;">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </div>
+        </form>
+        
+        <div style="margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+            <h4 style="color: var(--accent); margin-bottom: 10px;">
+                <i class="fas fa-info-circle"></i> Setup Instructions
+            </h4>
+            <ol style="color: var(--text-dim); padding-left: 20px;">
+                <li>Create a Dropbox app at <a href="https://www.dropbox.com/developers/apps" target="_blank" style="color: var(--primary);">Dropbox Developers</a></li>
+                <li>Set permissions to "Full Dropbox"</li>
+                <li>Generate access token in the app settings</li>
+                <li>Copy token and paste above</li>
+                <li>Make sure the folder path exists in your Dropbox</li>
+            </ol>
+        </div>
+    </div>
+    
+    <!-- Statistics & Recent PDFs -->
+    <div>
+        <div class="card-3d" style="margin-bottom: 30px;">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-chart-bar"></i> PDF Statistics
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+                <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                    <div style="font-size: 36px; font-weight: bold; color: var(--primary);">
+                        {{ pdf_stats.total }}
+                    </div>
+                    <div style="color: var(--text-dim);">Total PDFs</div>
+                </div>
+                
+                <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                    <div style="font-size: 36px; font-weight: bold; color: var(--success);">
+                        {{ pdf_stats.with_url }}
+                    </div>
+                    <div style="color: var(--text-dim);">In Dropbox</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-3d">
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-history"></i> Recent PDFs
+            </h3>
+            
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for pdf in recent_pdfs %}
+                <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: var(--text);">
+                                {{ pdf.class_name }}-{{ pdf.section }}
+                            </strong>
+                            <p style="color: var(--text-dim); margin: 5px 0; font-size: 14px;">
+                                {{ pdf.date.strftime('%d %b %Y') }} | 
+                                {{ pdf.subject.name if pdf.subject else 'N/A' }}
+                            </p>
+                        </div>
+                        {% if pdf.pdf_url %}
+                        <a href="{{ pdf.pdf_url }}" target="_blank" class="btn-3d btn-primary" style="padding: 8px 15px;">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

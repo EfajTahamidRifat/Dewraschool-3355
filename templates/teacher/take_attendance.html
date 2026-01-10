@@ -1,0 +1,798 @@
+{% extends "base.html" %}
+
+{% block title %}Take Attendance - Dewra High School{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .selection-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 2px solid var(--card-border);
+    }
+    
+    .selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        background: rgba(10, 14, 39, 0.8);
+        border: 2px solid var(--card-border);
+        border-radius: 10px;
+        color: var(--light);
+        font-size: 16px;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .attendance-table-container {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        border: 2px solid var(--card-border);
+        display: none;
+    }
+    
+    .attendance-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+    
+    .attendance-table thead {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(255, 0, 234, 0.3));
+    }
+    
+    .attendance-table th {
+        padding: 15px;
+        text-align: left;
+        color: var(--light);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+    
+    .attendance-table tbody tr {
+        background: rgba(20, 25, 50, 0.8);
+        transition: all 0.3s;
+        border-radius: 10px;
+    }
+    
+    .attendance-table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+    }
+    
+    .attendance-table td {
+        padding: 15px;
+        border-top: 1px solid rgba(0, 212, 255, 0.2);
+    }
+    
+    .student-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid var(--primary);
+        object-fit: cover;
+    }
+    
+    .attendance-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .attendance-btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-present {
+        background: linear-gradient(135deg, #00cc66, #00a855);
+        color: white;
+    }
+    
+    .btn-present:hover, .btn-present.active {
+        background: linear-gradient(135deg, #00ff88, #00cc66);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+    }
+    
+    .btn-absent {
+        background: linear-gradient(135deg, #ff3366, #cc0033);
+        color: white;
+    }
+    
+    .btn-absent:hover, .btn-absent.active {
+        background: linear-gradient(135deg, #ff6688, #ff3366);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(255, 51, 102, 0.4);
+    }
+    
+    .btn-late {
+        background: linear-gradient(135deg, #ffaa00, #ff8800);
+        color: white;
+    }
+    
+    .btn-late:hover, .btn-late.active {
+        background: linear-gradient(135deg, #ffcc00, #ffaa00);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(255, 170, 0, 0.4);
+    }
+    
+    .attendance-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 20px;
+        background: rgba(0, 212, 255, 0.1);
+        border-radius: 15px;
+        border: 1px solid var(--card-border);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--light);
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: var(--gray);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .notes-input {
+        width: 100%;
+        padding: 10px;
+        background: rgba(10, 14, 39, 0.8);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        color: var(--light);
+        font-size: 14px;
+        margin-top: 5px;
+        resize: vertical;
+        min-height: 60px;
+        font-family: inherit;
+    }
+    
+    .motivational-message {
+        text-align: center;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(255, 0, 234, 0.1), rgba(0, 212, 255, 0.1));
+        border-radius: 15px;
+        margin-bottom: 20px;
+        border: 1px solid var(--card-border);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+    
+    .mobile-attendance-controls {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--card-bg);
+        padding: 15px;
+        border-top: 2px solid var(--card-border);
+        z-index: 100;
+        box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .mobile-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 10px;
+    }
+    
+    .mobile-stat {
+        text-align: center;
+    }
+    
+    .mobile-stat-value {
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--light);
+    }
+    
+    .mobile-stat-label {
+        font-size: 10px;
+        color: var(--gray);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .attendance-table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        .attendance-buttons {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .attendance-btn {
+            padding: 10px;
+            font-size: 12px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .attendance-stats {
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            flex: 1;
+            min-width: 80px;
+        }
+        
+        .mobile-attendance-controls {
+            display: block;
+        }
+        
+        .selection-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .selection-card, .attendance-table-container {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .attendance-table th,
+        .attendance-table td {
+            padding: 10px 5px;
+            font-size: 13px;
+        }
+        
+        .student-avatar {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="attendance-container">
+    <!-- Motivational Message -->
+    <div class="motivational-message">
+        <i class="fas fa-star" style="color: var(--accent); margin-right: 10px;"></i>
+        <span style="color: var(--light); font-weight: 500;">{{ motivational_msg }}</span>
+    </div>
+    
+    <!-- Selection Card -->
+    <div class="selection-card">
+        <h2 style="color: var(--primary); margin-bottom: 25px; text-align: center;">
+            <i class="fas fa-calendar-check"></i> Take Attendance
+        </h2>
+        
+        <div class="selection-grid">
+            <div class="form-group">
+                <label class="form-label">Class</label>
+                <select id="classSelect" class="form-control">
+                    <option value="">Select Class</option>
+                    {% for class_name, sections in assigned_classes.items() %}
+                        {% for section in sections %}
+                            <option value="{{ class_name }}_{{ section }}">
+                                Class {{ class_name }}-{{ section }}
+                            </option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select id="subjectSelect" class="form-control" disabled>
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" id="dateSelect" class="form-control" value="{{ today }}">
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button onclick="loadStudents()" class="nav-btn" style="padding: 12px 40px; font-size: 1.1rem;">
+                <i class="fas fa-users"></i> Load Students
+            </button>
+        </div>
+    </div>
+    
+    <!-- Attendance Table -->
+    <div class="attendance-table-container" id="attendanceTable">
+        <div class="attendance-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalStudents">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="presentCount" style="color: var(--success);">0</div>
+                <div class="stat-label">Present</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="absentCount" style="color: var(--danger);">0</div>
+                <div class="stat-label">Absent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="attendanceRate" style="color: var(--primary);">0%</div>
+                <div class="stat-label">Attendance Rate</div>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student</th>
+                        <th>Father Phone</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList">
+                    <!-- Students will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="action-buttons">
+            <button onclick="saveAttendance()" class="nav-btn" style="padding: 15px 40px; font-size: 1.1rem;">
+                <i class="fas fa-save"></i> Save Attendance & Send SMS
+            </button>
+            
+            <button onclick="saveWithoutSMS()" class="nav-btn" style="padding: 15px 40px; font-size: 1.1rem; background: rgba(255, 170, 0, 0.2);">
+                <i class="fas fa-save"></i> Save Only
+            </button>
+            
+            <button onclick="resetAttendance()" class="nav-btn" style="padding: 15px 40px; font-size: 1.1rem; background: rgba(255, 51, 102, 0.2);">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+    </div>
+    
+    <!-- Mobile Controls (hidden on desktop) -->
+    <div class="mobile-attendance-controls" id="mobileControls">
+        <div class="mobile-stats">
+            <div class="mobile-stat">
+                <div class="mobile-stat-value" id="mobileTotal">0</div>
+                <div class="mobile-stat-label">Total</div>
+            </div>
+            <div class="mobile-stat">
+                <div class="mobile-stat-value" id="mobilePresent" style="color: var(--success);">0</div>
+                <div class="mobile-stat-label">Present</div>
+            </div>
+            <div class="mobile-stat">
+                <div class="mobile-stat-value" id="mobileAbsent" style="color: var(--danger);">0</div>
+                <div class="mobile-stat-label">Absent</div>
+            </div>
+        </div>
+        <button onclick="saveAttendance()" class="nav-btn" style="width: 100%; padding: 15px;">
+            <i class="fas fa-save"></i> Save Attendance
+        </button>
+    </div>
+</div>
+
+<script>
+// Global variables
+let students = [];
+let attendanceData = {};
+let selectedClass = '';
+let selectedSection = '';
+let selectedSubject = '';
+let selectedDate = '';
+
+// Load subjects based on selected class
+document.getElementById('classSelect').addEventListener('change', function() {
+    const classSection = this.value;
+    if (!classSection) {
+        document.getElementById('subjectSelect').disabled = true;
+        document.getElementById('subjectSelect').innerHTML = '<option value="">Select Subject</option>';
+        return;
+    }
+    
+    const [className, section] = classSection.split('_');
+    selectedClass = className;
+    selectedSection = section;
+    
+    // Fetch subjects for this class
+    fetch(`/api/subjects/${className}`)
+        .then(response => response.json())
+        .then(data => {
+            const subjectSelect = document.getElementById('subjectSelect');
+            subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+            
+            if (data.subjects && data.subjects.length > 0) {
+                data.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject.id;
+                    option.textContent = `${subject.name} (${subject.code})`;
+                    subjectSelect.appendChild(option);
+                });
+                subjectSelect.disabled = false;
+            } else {
+                subjectSelect.disabled = true;
+                showNotification('No subjects assigned for this class', 'warning');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching subjects:', error);
+            showNotification('Error loading subjects', 'danger');
+        });
+});
+
+// Load students for selected class, section, subject, and date
+async function loadStudents() {
+    const classSection = document.getElementById('classSelect').value;
+    const subjectId = document.getElementById('subjectSelect').value;
+    const date = document.getElementById('dateSelect').value;
+    
+    if (!classSection || !subjectId || !date) {
+        showNotification('Please select class, subject, and date', 'warning');
+        return;
+    }
+    
+    const [className, section] = classSection.split('_');
+    selectedClass = className;
+    selectedSection = section;
+    selectedSubject = subjectId;
+    selectedDate = date;
+    
+    showLoader();
+    
+    try {
+        // First check if attendance already exists
+        const checkResponse = await fetch(`/api/attendance/check/${date}/${className}/${section}/${subjectId}`);
+        const checkData = await checkResponse.json();
+        
+        // Then fetch students
+        const response = await fetch(`/api/students/${className}/${section}`);
+        const data = await response.json();
+        
+        hideLoader();
+        
+        if (data.students && data.students.length > 0) {
+            students = data.students;
+            attendanceData = {};
+            
+            // Initialize attendance data
+            students.forEach(student => {
+                // Check if attendance already exists for this student
+                const existingAttendance = checkData.exists ? 
+                    checkData.attendance.find(a => a.student_id == student.id) : null;
+                
+                attendanceData[student.id] = {
+                    status: existingAttendance ? existingAttendance.status : 'present',
+                    notes: existingAttendance ? existingAttendance.notes : ''
+                };
+            });
+            
+            renderStudentList();
+            updateStats();
+            
+            // Show attendance table
+            document.getElementById('attendanceTable').style.display = 'block';
+            
+            // Scroll to table
+            document.getElementById('attendanceTable').scrollIntoView({ behavior: 'smooth' });
+            
+            // Show mobile controls
+            document.getElementById('mobileControls').style.display = 'block';
+            
+            // Show message if attendance already exists
+            if (checkData.exists) {
+                showNotification(`Attendance already taken for this session. You can update it.`, 'info');
+            }
+            
+        } else {
+            showNotification('No students found in this class', 'warning');
+        }
+        
+    } catch (error) {
+        hideLoader();
+        console.error('Error loading students:', error);
+        showNotification('Error loading students', 'danger');
+    }
+}
+
+// Render student list
+function renderStudentList() {
+    const studentList = document.getElementById('studentList');
+    studentList.innerHTML = '';
+    
+    students.forEach(student => {
+        const status = attendanceData[student.id].status;
+        const notes = attendanceData[student.id].notes;
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${student.roll_number}</td>
+            <td style="display: flex; align-items: center; gap: 10px;">
+                ${student.photo_url ? 
+                    `<img src="${student.photo_url}" class="student-avatar" alt="${student.name}">` :
+                    `<div class="student-avatar" style="background: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user"></i>
+                    </div>`
+                }
+                <div>
+                    <div style="font-weight: 500;">${student.name}</div>
+                    <small style="color: var(--gray);">Roll: ${student.roll_number}</small>
+                </div>
+            </td>
+            <td>${student.father_phone}</td>
+            <td>
+                <div class="attendance-buttons">
+                    <button class="attendance-btn btn-present ${status === 'present' ? 'active' : ''}" 
+                            onclick="markAttendance(${student.id}, 'present')">
+                        <i class="fas fa-check"></i> Present
+                    </button>
+                    <button class="attendance-btn btn-absent ${status === 'absent' ? 'active' : ''}" 
+                            onclick="markAttendance(${student.id}, 'absent')">
+                        <i class="fas fa-times"></i> Absent
+                    </button>
+                    <button class="attendance-btn btn-late ${status === 'late' ? 'active' : ''}" 
+                            onclick="markAttendance(${student.id}, 'late')">
+                        <i class="fas fa-clock"></i> Late
+                    </button>
+                </div>
+            </td>
+            <td>
+                <textarea class="notes-input" 
+                          placeholder="Add notes (optional)"
+                          oninput="updateNotes(${student.id}, this.value)"
+                          rows="1">${notes}</textarea>
+            </td>
+        `;
+        studentList.appendChild(row);
+    });
+}
+
+// Mark attendance for a student
+function markAttendance(studentId, status) {
+    attendanceData[studentId].status = status;
+    
+    // Update button states in the row
+    const row = document.querySelector(`tr:has(button[onclick*="markAttendance(${studentId}, '"])`);
+    if (row) {
+        const buttons = row.querySelectorAll('.attendance-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        const activeBtn = row.querySelector(`.attendance-btn[onclick*="markAttendance(${studentId}, '${status}')"]`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+    }
+    
+    updateStats();
+}
+
+// Update notes for a student
+function updateNotes(studentId, notes) {
+    attendanceData[studentId].notes = notes;
+}
+
+// Update statistics
+function updateStats() {
+    const total = students.length;
+    let present = 0;
+    let absent = 0;
+    let late = 0;
+    
+    Object.values(attendanceData).forEach(data => {
+        if (data.status === 'present') present++;
+        else if (data.status === 'absent') absent++;
+        else if (data.status === 'late') late++;
+    });
+    
+    const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+    
+    // Update desktop stats
+    document.getElementById('totalStudents').textContent = total;
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('absentCount').textContent = absent;
+    document.getElementById('attendanceRate').textContent = `${rate}%`;
+    
+    // Update mobile stats
+    document.getElementById('mobileTotal').textContent = total;
+    document.getElementById('mobilePresent').textContent = present;
+    document.getElementById('mobileAbsent').textContent = absent;
+}
+
+// Save attendance
+async function saveAttendance(sendSMS = true) {
+    if (students.length === 0) {
+        showNotification('No students loaded', 'warning');
+        return;
+    }
+    
+    // Confirm before saving
+    if (!confirm(`Save attendance for ${students.length} students?${sendSMS ? ' SMS will be sent to parents.' : ''}`)) {
+        return;
+    }
+    
+    showLoader();
+    
+    try {
+        const attendanceArray = Object.entries(attendanceData).map(([studentId, data]) => ({
+            student_id: parseInt(studentId),
+            status: data.status,
+            notes: data.notes
+        }));
+        
+        const payload = {
+            class_name: selectedClass,
+            section: selectedSection,
+            subject_id: selectedSubject,
+            date: selectedDate,
+            attendance: attendanceArray
+        };
+        
+        const response = await fetch('{{ url_for("take_attendance") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            hideLoader();
+            
+            // Celebrate success
+            celebrate();
+            
+            // Show success message with stats
+            showNotification(
+                `✅ ${data.message}<br>` +
+                `📊 Stats: ${data.stats.present} Present, ${data.stats.absent} Absent (${data.stats.rate})`,
+                'success'
+            );
+            
+            // Show PDF download button if available
+            if (data.pdf_download_url) {
+                setTimeout(() => {
+                    const downloadBtn = document.createElement('a');
+                    downloadBtn.href = data.pdf_download_url;
+                    downloadBtn.className = 'nav-btn';
+                    downloadBtn.style.marginTop = '20px';
+                    downloadBtn.style.display = 'inline-block';
+                    downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download PDF';
+                    downloadBtn.target = '_blank';
+                    
+                    const actions = document.querySelector('.action-buttons');
+                    actions.appendChild(downloadBtn);
+                }, 1000);
+            }
+            
+        } else {
+            hideLoader();
+            showNotification(`❌ ${data.error || 'Error saving attendance'}`, 'danger');
+        }
+        
+    } catch (error) {
+        hideLoader();
+        console.error('Error saving attendance:', error);
+        showNotification('Error saving attendance', 'danger');
+    }
+}
+
+// Save without SMS
+function saveWithoutSMS() {
+    saveAttendance(false);
+}
+
+// Reset attendance
+function resetAttendance() {
+    if (confirm('Reset all attendance marks to default (Present)?')) {
+        students.forEach(student => {
+            attendanceData[student.id].status = 'present';
+            attendanceData[student.id].notes = '';
+        });
+        renderStudentList();
+        updateStats();
+        showNotification('Attendance reset to default', 'info');
+    }
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(event) {
+    // Ctrl+S to save
+    if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+        event.preventDefault();
+        saveAttendance();
+    }
+    
+    // Ctrl+R to reset
+    if ((event.ctrlKey || event.metaKey) && event.key === 'r') {
+        event.preventDefault();
+        resetAttendance();
+    }
+});
+
+// Initialize date picker with today's date
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dateSelect').value = today;
+    document.getElementById('dateSelect').max = today; // Cannot select future dates
+});
+</script>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+    <!-- Profile Information -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fas fa-user-circle"></i> My Profile
+        </h2>
+        
+        <form method="POST" action="{{ url_for('teacher_profile') }}" enctype="multipart/form-data">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <img id="profileImage" 
+                     src="{{ url_for('static', filename=current_user.profile_image) if current_user.profile_image else 'https://i.supaimg.com/5838a1ce-b184-48bc-b370-5250b7e25a58.png' }}" 
+                     style="width: 150px; height: 150px; border-radius: 50%; border: 4px solid var(--primary); cursor: pointer;"
+                     onclick="document.getElementById('profileImageInput').click()">
+                <input type="file" id="profileImageInput" name="profile_image" accept="image/*" 
+                       style="display: none;" onchange="previewImage(event)">
+                <p style="color: var(--text-dim); margin-top: 10px; font-size: 14px;">
+                    Click image to change
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" value="{{ current_user.username }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                <small style="color: var(--text-dim);">Email cannot be changed</small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <button type="submit" class="btn-3d btn-success" style="width: 100%; padding: 15px;">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Password Change & Statistics -->
+    <div>
+        <!-- Password Change -->
+        <div class="card-3d" style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 30px; color: var(--primary);">
+                <i class="fas fa-key"></i> Change Password
+            </h2>
+            
+            <form method="POST" action="{{ url_for('teacher_profile') }}">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" name="current_password" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" name="new_password" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control">
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn-3d btn-warning" style="width: 100%; padding: 15px;">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Assigned Classes -->
+        <div class="card-3d">
+            <h2 style="margin-bottom: 30px; color: var(--primary);">
+                <i class="fas fa-tasks"></i> My Assignments
+            </h2>
+            
+            {% if class_details %}
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for class in class_details %}
+                <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: var(--accent); margin: 0;">
+                                {{ class.name }}
+                            </h4>
+                            <p style="color: var(--text-dim); margin: 5px 0; font-size: 14px;">
+                                {{ class.students }} students
+                            </p>
+                        </div>
+                        <span class="badge" style="background: rgba(0,212,255,0.2); padding: 5px 15px; border-radius: 20px;">
+                            {{ class.subjects|length }} subject{{ 's' if class.subjects|length != 1 }}
+                        </span>
+                    </div>
+                    
+                    {% if class.subjects %}
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                        {% for subject in class.subjects %}
+                        <span class="badge" style="background: rgba(0,255,136,0.1); padding: 5px 10px; border-radius: 20px; font-size: 12px;">
+                            {{ subject }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: var(--text-dim);">
+                <i class="fas fa-clipboard-list" style="font-size: 36px; margin-bottom: 15px;"></i>
+                <h3>No assignments yet</h3>
+                <p>Contact admin to get class and subject assignments</p>
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; color: var(--text-dim); font-size: 14px;">
+                    <span>
+                        <i class="fas fa-calendar-alt"></i>
+                        Joined: {{ current_user.created_at.strftime('%d %b %Y') }}
+                    </span>
+                    <span>
+                        <i class="fas fa-user-tag"></i>
+                        {{ current_user.role|capitalize }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Statistics -->
+<div class="card-3d" style="margin-top: 30px;">
+    <h2 style="margin-bottom: 30px; color: var(--primary);">
+        <i class="fas fa-chart-bar"></i> Account Statistics
+    </h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div class="stat-value">{{ today_attendance|default(0) }}</div>
+            <div class="stat-label">Today's Attendance</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">
+                {% set total_students = namespace(count=0) %}
+                {% for class in class_details %}
+                    {% set total_students.count = total_students.count + class.students %}
+                {% endfor %}
+                {{ total_students.count }}
+            </div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="stat-value">{{ class_details|length }}</div>
+            <div class="stat-label">Assigned Classes</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">{{ week_attendance|default(0) }}</div>
+            <div class="stat-label">This Week</div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function previewImage(event) {
+    const input = event.target;
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Teacher - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-tasks"></i> Assign Classes & Subjects
+    </h1>
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: var(--accent);">{{ teacher.username }}</h2>
+        <p style="color: var(--text-dim);">{{ teacher.email }}</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('manage_teachers') }}">
+        <input type="hidden" name="action" value="assign">
+        <input type="hidden" name="teacher_id" value="{{ teacher.id }}">
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+            <!-- Classes Section -->
+            <div>
+                <h3 style="color: var(--primary); margin-bottom: 20px;">
+                    <i class="fas fa-school"></i> Assign Classes
+                </h3>
+                
+                {% for class_obj in classes %}
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                    <h4 style="color: var(--accent); margin-bottom: 10px;">
+                        Class {{ class_obj.name }}
+                    </h4>
+                    
+                    {# Parse sections JSON #}
+                    {% set sections_list = [] %}
+                    {% if class_obj.sections %}
+                        {% if class_obj.sections.startswith('[') %}
+                            {# Simple parsing for JSON array #}
+                            {% set sections_str = class_obj.sections[1:-1] %}
+                            {% for section in sections_str.replace('"', '').replace("'", '').split(',') %}
+                                {% set _ = sections_list.append(section.strip()) %}
+                            {% endfor %}
+                        {% else %}
+                            {# Fallback: assume it's comma separated #}
+                            {% for section in class_obj.sections.split(',') %}
+                                {% set _ = sections_list.append(section.strip()) %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% for section in sections_list %}
+                    <div style="display: flex; align-items: center; gap: 10px; margin: 5px 0;">
+                        <input type="checkbox" 
+                               id="class_{{ class_obj.name }}_{{ section }}" 
+                               name="class_{{ class_obj.name }}_{{ section }}"
+                               {% if class_obj.name in assigned_classes and section in assigned_classes[class_obj.name] %}checked{% endif %}>
+                        <label for="class_{{ class_obj.name }}_{{ section }}" style="color: var(--text);">
+                            Section {{ section }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Subjects Section -->
+            <div>
+                <h3 style="color: var(--primary); margin-bottom: 20px;">
+                    <i class="fas fa-book"></i> Assign Subjects
+                </h3>
+                
+                {% for class_obj in classes %}
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                    <h4 style="color: var(--accent); margin-bottom: 10px;">
+                        Class {{ class_obj.name }}
+                    </h4>
+                    
+                    {% for subject in subjects %}
+                    <div style="display: flex; align-items: center; gap: 10px; margin: 5px 0;">
+                        <input type="checkbox" 
+                               id="subject_{{ class_obj.name }}_{{ subject.id }}" 
+                               name="subject_{{ class_obj.name }}_{{ subject.id }}"
+                               {% if class_obj.name in assigned_subjects and subject.id|string in assigned_subjects[class_obj.name] %}checked{% endif %}>
+                        <label for="subject_{{ class_obj.name }}_{{ subject.id }}" style="color: var(--text);">
+                            {{ subject.name }} ({{ subject.code }})
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button type="submit" class="btn-3d btn-success" style="padding: 15px 40px;">
+                <i class="fas fa-save"></i> Save Assignments
+            </button>
+            <a href="{{ url_for('manage_teachers') }}" class="btn-3d btn-danger" style="padding: 15px 40px; margin-left: 15px;">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

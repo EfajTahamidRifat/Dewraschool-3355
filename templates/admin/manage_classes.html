@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Classes - Dewra High School{% endblock %}
+
+{% block content %}
+<div class="card-3d">
+    <h1 style="margin-bottom: 30px; color: var(--primary); text-align: center;">
+        <i class="fas fa-school"></i> Manage Classes & Sections
+    </h1>
+    
+    <div style="text-align: right; margin-bottom: 20px;">
+        <button type="button" class="btn-3d btn-success" onclick="showAddClassModal()">
+            <i class="fas fa-plus"></i> Add New Class
+        </button>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        {% for class_obj in classes %}
+        <div class="card-3d" style="margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: var(--primary);">
+                    <i class="fas fa-graduation-cap"></i> Class {{ class_obj.name }}
+                </h3>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="editClass({{ class_obj.id }})" class="btn-3d btn-warning" style="padding: 8px 15px;">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('manage_classes') }}" style="display: inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="class_id" value="{{ class_obj.id }}">
+                        <button type="submit" class="btn-3d btn-danger" style="padding: 8px 15px;"
+                                onclick="return confirm('Delete Class {{ class_obj.name }}? This cannot be undone!')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <strong>Sections:</strong>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    {% for section in json.loads(class_obj.sections) %}
+                    <span class="badge" style="background: rgba(0,212,255,0.2); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--primary);">
+                        {{ section }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if class_obj.description %}
+            <div style="margin-bottom: 15px;">
+                <strong>Description:</strong>
+                <p style="color: var(--text-dim);">{{ class_obj.description }}</p>
+            </div>
+            {% endif %}
+            
+            <div>
+                <strong>Class Teacher:</strong>
+                <p style="color: var(--text);">
+                    {% if class_obj.class_teacher %}
+                        {{ class_obj.class_teacher.username }}
+                    {% else %}
+                        <span style="color: var(--text-dim);">Not assigned</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Class Modal -->
+<div id="addClassModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center;">
+    <div class="card-3d" style="max-width: 500px; width: 90%;">
+        <h2 style="margin-bottom: 20px; color: var(--primary);">
+            <i class="fas fa-plus-circle"></i> Add New Class
+        </h2>
+        
+        <form method="POST" action="{{ url_for('manage_classes') }}">
+            <input type="hidden" name="action" value="add">
+            
+            <div class="form-group">
+                <label class="form-label">Class Name (Number)</label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g., 6, 7, 8">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Sections (comma separated)</label>
+                <input type="text" name="sections" class="form-control" placeholder="e.g., A, B, C">
+                <small style="color: var(--text-dim);">Leave empty for default sections</small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Class Teacher</label>
+                <select name="class_teacher_id" class="form-control">
+                    <option value="">No class teacher</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">{{ teacher.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" class="btn-3d btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Class
+                </button>
+                <button type="button" class="btn-3d btn-danger" onclick="closeAddClassModal()" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function showAddClassModal() {
+    document.getElementById('addClassModal').style.display = 'flex';
+}
+
+function closeAddClassModal() {
+    document.getElementById('addClassModal').style.display = 'none';
+}
+
+function editClass(classId) {
+    // Implement edit functionality
+    alert('Edit feature for class ID: ' + classId);
+}
+</script>
+{% endblock %}
+{% endblock %}

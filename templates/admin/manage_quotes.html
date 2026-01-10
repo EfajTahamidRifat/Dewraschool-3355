@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Quotes - Dewra High School{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+    <!-- Add Quote Form -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fas fa-plus-circle"></i> Add New Quote
+        </h2>
+        
+        <form method="POST" action="{{ url_for('manage_quotes') }}">
+            <input type="hidden" name="action" value="add">
+            
+            <div class="form-group">
+                <label class="form-label">Quote Text *</label>
+                <textarea name="quote" class="form-control" rows="4" required 
+                          placeholder="Enter inspirational quote here..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Author</label>
+                <input type="text" name="author" class="form-control" placeholder="e.g., Nelson Mandela">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-control">
+                    <option value="motivation">Motivation</option>
+                    <option value="education">Education</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="success">Success</option>
+                    <option value="life">Life</option>
+                    <option value="wisdom">Wisdom</option>
+                </select>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn-3d btn-success" style="width: 100%; padding: 15px;">
+                    <i class="fas fa-save"></i> Add Quote
+                </button>
+            </div>
+        </form>
+        
+        <div style="margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+            <h4 style="color: var(--accent); margin-bottom: 10px;">
+                <i class="fas fa-lightbulb"></i> Quote Ideas
+            </h4>
+            <p style="color: var(--text-dim); font-style: italic;">
+                "The future belongs to those who believe in the beauty of their dreams."
+            </p>
+            <p style="color: var(--text-dim); font-size: 14px; margin-top: 10px;">
+                Quotes appear randomly on the dashboard to inspire teachers and students.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Quotes List -->
+    <div class="card-3d">
+        <h2 style="margin-bottom: 30px; color: var(--primary);">
+            <i class="fas fa-quote-right"></i> All Quotes
+        </h2>
+        
+        <!-- Filters -->
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+            <select id="categoryFilter" class="form-control" onchange="filterQuotes()" style="flex: 1;">
+                <option value="all">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category }}" {% if category_filter == category %}selected{% endif %}>
+                    {{ category|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+            
+            <select id="statusFilter" class="form-control" onchange="filterQuotes()" style="flex: 1;">
+                <option value="all">All Status</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        
+        <div style="max-height: 500px; overflow-y: auto;">
+            {% for quote in quotes %}
+            <div class="card-3d" style="margin: 0 0 15px 0; padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <p style="color: var(--text); font-style: italic; margin: 0 0 10px 0;">
+                            "{{ quote.quote }}"
+                        </p>
+                        {% if quote.author %}
+                        <p style="color: var(--text-dim); margin: 0;">
+                            — {{ quote.author }}
+                        </p>
+                        {% endif %}
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <span class="badge" style="background: rgba(0,212,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 12px;">
+                                {{ quote.category|capitalize }}
+                            </span>
+                            <span class="badge" style="background: {% if quote.is_active %}#00ff88{% else %}#ff3366{% endif %}; padding: 3px 10px; border-radius: 20px; font-size: 12px;">
+                                {{ 'Active' if quote.is_active else 'Inactive' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 5px; flex-direction: column;">
+                        <form method="POST" action="{{ url_for('manage_quotes') }}" style="display: inline;">
+                            <input type="hidden" name="action" value="toggle">
+                            <input type="hidden" name="quote_id" value="{{ quote.id }}">
+                            <button type="submit" class="btn-3d {{ 'btn-danger' if quote.is_active else 'btn-success' }}" 
+                                    style="padding: 8px 15px;">
+                                <i class="fas {{ 'fa-eye-slash' if quote.is_active else 'fa-eye' }}"></i>
+                            </button>
+                        </form>
+                        
+                        <button onclick="editQuote({{ quote.id }})" class="btn-3d btn-warning" style="padding: 8px 15px;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        
+                        <form method="POST" action="{{ url_for('manage_quotes') }}" style="display: inline;">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="quote_id" value="{{ quote.id }}">
+                            <button type="submit" class="btn-3d btn-danger" style="padding: 8px 15px;"
+                                    onclick="return confirm('Delete this quote?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <p style="color: var(--text-dim); font-size: 12px; margin: 0;">
+                        Added: {{ quote.created_at.strftime('%d %b %Y') }}
+                    </p>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 50px; color: var(--text-dim);">
+                <i class="fas fa-quote-left" style="font-size: 48px; margin-bottom: 20px;"></i>
+                <h3>No quotes found</h3>
+                <p>Add your first motivational quote</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function filterQuotes() {
+    const category = document.getElementById('categoryFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    window.location.href = `?category=${category}&status=${status}`;
+}
+
+function editQuote(quoteId) {
+    // Implement edit functionality
+    alert('Edit feature for quote ID: ' + quoteId);
+}
+</script>
+{% endblock %}
+{% endblock %}

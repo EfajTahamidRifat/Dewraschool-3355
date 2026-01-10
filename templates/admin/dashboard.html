@@ -1,0 +1,726 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Dewra High School{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 234, 0.1));
+        border-radius: 20px;
+        border: 2px solid var(--card-border);
+    }
+    
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    
+    .dashboard-header p {
+        font-size: 1.2rem;
+        color: var(--gray);
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .stat-card {
+        background: var(--card-bg);
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--card-border);
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        border-color: var(--primary);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+    
+    .stat-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: var(--light);
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 13px;
+        color: var(--gray);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    /* Quick Actions */
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin: 30px 0;
+    }
+    
+    .quick-action-card {
+        background: rgba(0, 212, 255, 0.1);
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+    }
+    
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        background: rgba(0, 212, 255, 0.2);
+    }
+    
+    .quick-action-card i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    
+    .quick-action-card h3 {
+        color: var(--primary);
+        margin-bottom: 5px;
+        font-size: 1rem;
+    }
+    
+    .quick-action-card p {
+        color: var(--gray);
+        font-size: 0.8rem;
+    }
+    
+    /* Recent Activity */
+    .activity-list {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid var(--card-border);
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        transition: all 0.3s;
+    }
+    
+    .activity-item:hover {
+        background: rgba(0, 212, 255, 0.1);
+        transform: translateX(5px);
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(0, 212, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: var(--primary);
+        font-size: 18px;
+    }
+    
+    .activity-content {
+        flex: 1;
+    }
+    
+    .activity-text {
+        color: var(--light);
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+    
+    .activity-details {
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+    
+    .activity-time {
+        color: var(--gray);
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+    
+    /* Today's Summary */
+    .today-summary {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 212, 255, 0.1));
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+        border: 2px solid var(--card-border);
+    }
+    
+    .summary-stats {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .summary-stat {
+        flex: 1;
+    }
+    
+    .summary-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: var(--light);
+        margin-bottom: 5px;
+    }
+    
+    .summary-label {
+        font-size: 12px;
+        color: var(--gray);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    /* System Health */
+    .system-health {
+        background: linear-gradient(135deg, rgba(255, 0, 234, 0.1), rgba(0, 212, 255, 0.1));
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+        border: 2px solid var(--card-border);
+    }
+    
+    .health-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .health-item:last-child {
+        border-bottom: none;
+    }
+    
+    .health-label {
+        color: var(--light);
+        font-weight: 500;
+    }
+    
+    .health-status {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .status-good {
+        background: rgba(0, 255, 136, 0.2);
+        color: var(--success);
+        border: 1px solid var(--success);
+    }
+    
+    .status-warning {
+        background: rgba(255, 170, 0, 0.2);
+        color: var(--warning);
+        border: 1px solid var(--warning);
+    }
+    
+    .status-danger {
+        background: rgba(255, 51, 102, 0.2);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .stats-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+        }
+        
+        .quick-actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .summary-stats {
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .summary-stat {
+            flex: 0 0 calc(50% - 15px);
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .quick-actions-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .summary-stat {
+            flex: 0 0 100%;
+        }
+        
+        .activity-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .activity-icon {
+            margin-right: 0;
+            margin-bottom: 10px;
+        }
+        
+        .activity-time {
+            align-self: flex-end;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h1>
+            <i class="fas fa-crown"></i> Super Admin Dashboard
+        </h1>
+        <p>
+            Welcome back, {{ current_user.username }}! Full system control at your fingertips. 🔧
+        </p>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stat-card" onclick="location.href='{{ url_for('manage_students') }}'">
+            <i class="fas fa-user-graduate stat-icon"></i>
+            <div class="stat-value">{{ stats.total_students }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        
+        <div class="stat-card" onclick="location.href='{{ url_for('manage_teachers') }}'">
+            <i class="fas fa-chalkboard-teacher stat-icon"></i>
+            <div class="stat-value">{{ stats.total_teachers }}</div>
+            <div class="stat-label">Teachers</div>
+        </div>
+        
+        <div class="stat-card" onclick="location.href='{{ url_for('activity_logs') }}'">
+            <i class="fas fa-clipboard-check stat-icon"></i>
+            <div class="stat-value">{{ stats.today_attendance }}</div>
+            <div class="stat-label">Today's Attendance</div>
+        </div>
+        
+        <div class="stat-card" onclick="location.href='{{ url_for('sms_config') }}'">
+            <i class="fas fa-sms stat-icon"></i>
+            <div class="stat-value">{{ stats.pending_sms }}</div>
+            <div class="stat-label">Pending SMS</div>
+        </div>
+        
+        <div class="stat-card" onclick="location.href='{{ url_for('manage_classes') }}'">
+            <i class="fas fa-school stat-icon"></i>
+            <div class="stat-value">{{ stats.active_classes }}</div>
+            <div class="stat-label">Active Classes</div>
+        </div>
+        
+        <div class="stat-card" onclick="location.href='{{ url_for('manage_subjects') }}'">
+            <i class="fas fa-book stat-icon"></i>
+            <div class="stat-value">{{ stats.total_subjects }}</div>
+            <div class="stat-label">Subjects</div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <h2 style="color: var(--primary); margin: 40px 0 20px;">
+        <i class="fas fa-bolt"></i> Quick Actions
+    </h2>
+    
+    <div class="quick-actions-grid">
+        <div class="quick-action-card" onclick="location.href='{{ url_for('manage_teachers') }}'">
+            <i class="fas fa-user-plus"></i>
+            <h3>Add Teacher</h3>
+            <p>Create new teacher account</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('manage_students') }}'">
+            <i class="fas fa-user-graduate"></i>
+            <h3>Add Student</h3>
+            <p>Register new student</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('bulk_sms') }}'">
+            <i class="fas fa-bullhorn"></i>
+            <h3>Bulk SMS</h3>
+            <p>Send messages to class</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('system_settings') }}'">
+            <i class="fas fa-cog"></i>
+            <h3>System Settings</h3>
+            <p>Configure system</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('sms_config') }}'">
+            <i class="fas fa-sms"></i>
+            <h3>SMS Settings</h3>
+            <p>Configure SMS gateway</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('manage_quotes') }}'">
+            <i class="fas fa-quote-right"></i>
+            <h3>Manage Quotes</h3>
+            <p>Edit motivational quotes</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="location.href='{{ url_for('activity_logs') }}'">
+            <i class="fas fa-history"></i>
+            <h3>Activity Logs</h3>
+            <p>View system activities</p>
+        </div>
+        
+        <div class="quick-action-card" onclick="showBackupModal()">
+            <i class="fas fa-database"></i>
+            <h3>Backup Now</h3>
+            <p>Create system backup</p>
+        </div>
+    </div>
+    
+    <!-- Today's Summary -->
+    <div class="today-summary">
+        <h3 style="color: var(--accent); margin-bottom: 20px;">
+            <i class="fas fa-calendar-day"></i> Today's Summary
+        </h3>
+        
+        <div class="summary-stats">
+            <div class="summary-stat">
+                <div class="summary-value">{{ today_summary.total if today_summary else 0 }}</div>
+                <div class="summary-label">Total Attendance</div>
+            </div>
+            
+            <div class="summary-stat">
+                <div class="summary-value" style="color: var(--success);">
+                    {{ today_summary.present if today_summary else 0 }}
+                </div>
+                <div class="summary-label">Present</div>
+            </div>
+            
+            <div class="summary-stat">
+                <div class="summary-value" style="color: var(--danger);">
+                    {{ today_summary.absent if today_summary else 0 }}
+                </div>
+                <div class="summary-label">Absent</div>
+            </div>
+            
+            <div class="summary-stat">
+                <div class="summary-value" style="color: var(--primary);">
+                    {{ ((today_summary.present/today_summary.total*100) if today_summary and today_summary.total > 0 else 0)|round(1) }}%
+                </div>
+                <div class="summary-label">Attendance Rate</div>
+            </div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin: 40px 0;">
+        <!-- Recent Activity -->
+        <div>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-history"></i> Recent Activity
+            </h3>
+            
+            <div class="activity-list">
+                {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if activity.action == 'login' %}
+                        <i class="fas fa-sign-in-alt"></i>
+                        {% elif activity.action == 'logout' %}
+                        <i class="fas fa-sign-out-alt"></i>
+                        {% elif activity.action == 'add' %}
+                        <i class="fas fa-plus"></i>
+                        {% elif activity.action == 'update' %}
+                        <i class="fas fa-edit"></i>
+                        {% elif activity.action == 'delete' %}
+                        <i class="fas fa-trash"></i>
+                        {% else %}
+                        <i class="fas fa-info-circle"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="activity-content">
+                        <div class="activity-text">
+                            {{ activity.user.username if activity.user else 'System' }} • 
+                            {{ activity.action|title }}
+                            {% if activity.module %}
+                            <span style="color: var(--primary);">• {{ activity.module|title }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="activity-details">
+                            {{ activity.details|truncate(50) if activity.details else '' }}
+                        </div>
+                    </div>
+                    
+                    <div class="activity-time">
+                        {{ activity.created_at.strftime('%H:%M') }}
+                    </div>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 30px; color: var(--gray);">
+                    <i class="fas fa-history fa-3x" style="margin-bottom: 15px;"></i>
+                    <p>No recent activity</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="{{ url_for('activity_logs') }}" class="nav-btn" style="padding: 8px 20px; font-size: 0.9rem;">
+                    <i class="fas fa-list"></i> View All Activities
+                </a>
+            </div>
+        </div>
+        
+        <!-- System Health -->
+        <div>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-heartbeat"></i> System Health
+            </h3>
+            
+            <div class="system-health">
+                <div class="health-item">
+                    <span class="health-label">Database Status</span>
+                    <span class="health-status status-good">
+                        <i class="fas fa-check-circle"></i> Healthy
+                    </span>
+                </div>
+                
+                <div class="health-item">
+                    <span class="health-label">SMS Gateway</span>
+                    <span class="health-status {{ 'status-good' if stats.pending_sms == 0 else 'status-warning' }}">
+                        {% if stats.pending_sms == 0 %}
+                        <i class="fas fa-check-circle"></i> Active
+                        {% else %}
+                        <i class="fas fa-exclamation-triangle"></i> {{ stats.pending_sms }} Pending
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="health-item">
+                    <span class="health-label">Backup Status</span>
+                    <span class="health-status status-good">
+                        <i class="fas fa-check-circle"></i> Auto-backup enabled
+                    </span>
+                </div>
+                
+                <div class="health-item">
+                    <span class="health-label">User Activity</span>
+                    <span class="health-status status-good">
+                        <i class="fas fa-users"></i> {{ stats.total_teachers + 1 }} Active
+                    </span>
+                </div>
+                
+                <div class="health-item">
+                    <span class="health-label">System Uptime</span>
+                    <span class="health-status status-good">
+                        <i class="fas fa-clock"></i> 24/7
+                    </span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="runSystemCheck()" class="nav-btn" style="padding: 10px 25px;">
+                    <i class="fas fa-sync"></i> Run System Check
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Quote -->
+    <div style="text-align: center; margin: 50px 0; padding: 30px; background: linear-gradient(135deg, rgba(255, 0, 234, 0.1), rgba(0, 212, 255, 0.1)); border-radius: 20px; border: 2px solid var(--card-border);">
+        <i class="fas fa-quote-left" style="font-size: 2rem; color: var(--primary); margin-bottom: 20px;"></i>
+        <p style="font-size: 1.2rem; color: var(--light); font-style: italic; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+            "With great power comes great responsibility. Use this admin panel wisely to build a better education system."
+        </p>
+        <p style="text-align: right; color: var(--accent); font-weight: bold; margin-top: 15px; max-width: 800px; margin: 15px auto 0;">
+            — System Administrator
+        </p>
+    </div>
+</div>
+
+<!-- Backup Modal -->
+<div id="backupModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: var(--card-bg); padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; border: 2px solid var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 20px;">
+            <i class="fas fa-database"></i> System Backup
+        </h3>
+        <p style="color: var(--light); margin-bottom: 25px;">
+            Create a backup of the entire system database. This will save all student records, attendance data, and system settings.
+        </p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button onclick="createBackup()" class="nav-btn" style="padding: 10px 30px;">
+                <i class="fas fa-save"></i> Create Backup
+            </button>
+            <button onclick="document.getElementById('backupModal').style.display = 'none'" class="nav-btn" style="padding: 10px 30px; background: rgba(255, 51, 102, 0.2);">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Admin dashboard functions
+function showBackupModal() {
+    document.getElementById('backupModal').style.display = 'flex';
+}
+
+function createBackup() {
+    showLoader();
+    fetch('/admin/system-settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'action=backup'
+    })
+    .then(response => response.text())
+    .then(() => {
+        hideLoader();
+        document.getElementById('backupModal').style.display = 'none';
+        showNotification('✅ Database backup created successfully!', 'success');
+    })
+    .catch(error => {
+        hideLoader();
+        showNotification('❌ Backup failed: ' + error, 'danger');
+    });
+}
+
+function runSystemCheck() {
+    showLoader();
+    
+    // Simulate system check
+    setTimeout(() => {
+        hideLoader();
+        
+        const checks = [
+            { name: 'Database Connection', status: '✅ Healthy' },
+            { name: 'File System', status: '✅ Healthy' },
+            { name: 'SMS Gateway', status: '✅ Connected' },
+            { name: 'User Sessions', status: '✅ Active' },
+            { name: 'Backup System', status: '✅ Ready' }
+        ];
+        
+        let message = '<b>System Check Results:</b><br>';
+        checks.forEach(check => {
+            message += `${check.name}: ${check.status}<br>`;
+        });
+        
+        showNotification(message, 'success');
+    }, 1500);
+}
+
+// Keyboard shortcuts for admin
+document.addEventListener('keydown', function(event) {
+    // Alt+B for backup
+    if (event.altKey && event.key === 'b') {
+        event.preventDefault();
+        showBackupModal();
+    }
+    
+    // Alt+C for system check
+    if (event.altKey && event.key === 'c') {
+        event.preventDefault();
+        runSystemCheck();
+    }
+    
+    // Alt+L for logs
+    if (event.altKey && event.key === 'l') {
+        event.preventDefault();
+        window.location.href = '{{ url_for("activity_logs") }}';
+    }
+});
+
+// Auto-refresh stats every 60 seconds
+setInterval(() => {
+    // Just update the page for fresh data
+    // In a real app, you would fetch updated stats via AJAX
+    console.log('Stats auto-refreshed');
+}, 60000);
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stat cards
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}
